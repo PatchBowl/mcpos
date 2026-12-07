@@ -1,277 +1,243 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>mcpOS: one control plane for all your MCP servers</title>
-  <meta name="description" content="Self-host one control plane for all your MCP servers. Install once, sync everywhere across Claude, Cursor, Cline, Windsurf, and Zed." />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="mcpOS: patches for the messiest parts of building with AI" />
-  <meta property="og:description" content="Self-host one control plane for all your MCP servers. Install once, sync everywhere." />
-  <meta property="og:url" content="https://patchbowl.dev/mcp/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://patchbowl.dev/og.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-
-  <!-- Favicon (inline SVG bowl emoji, replace with branded SVG later) -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E" />
-
-  <!-- Tailwind via Play CDN (fine for v0; move to a build step before adding multiple pages) -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-          },
-          colors: {
-            bowl: {
-              50: '#fff7ed',
-              200: '#fed7aa',
-              400: '#fb923c',
-              500: '#f97316',
-              600: '#ea580c',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Fonts -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mcpOS: every MCP server, set up once</title>
+  <meta name="description" content="mcpOS is a self-hosted control plane for your MCP servers. Install a server once and Claude Desktop, Cursor, Cline, Windsurf and Zed all get it, with API keys kept encrypted in one place. Open source, from Patchbowl.">
+  <meta property="og:title" content="mcpOS: every MCP server, set up once">
+  <meta property="og:description" content="A self-hosted control plane for your MCP servers. Open source, from Patchbowl.">
+  <meta property="og:url" content="https://mcp.patchbowl.dev/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
   <style>
-    html { background: #0a0a0a; }
-    .grid-bg {
-      background-image:
-        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-      background-size: 32px 32px;
+    :root {
+      --paper: #faf9f5; --paper-2: #f1f0eb; --ink: #16171d; --ink-2: #3a3b44; --muted: #5e5f68;
+      --rule: #e1dfd8; --green: #1e7a4c; --green-ink: #155c39;
+      --display: "Bricolage Grotesque", system-ui, sans-serif; --body: "Source Serif 4", Georgia, serif;
+      --gutter: clamp(16px, 4vw, 64px); --max: 1180px;
     }
-    .glow {
-      background: radial-gradient(closest-side, rgba(249,115,22,0.18), transparent 70%);
-    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-padding-top: 88px; }
+    body { margin: 0; background: var(--paper); color: var(--ink-2); font: 400 1.0625rem/1.6 var(--body); overflow-x: clip; }
+    h1, h2, h3, .wordmark, .btn, nav, label, .meta, .ver { font-family: var(--display); }
+    h1, h2, h3, .wordmark { color: var(--ink); font-variation-settings: "wdth" 75, "opsz" 96; font-weight: 800; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+    h1 { font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: 0.94; }
+    h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1; }
+    h3 { font-size: 1.35rem; line-height: 1.1; }
+    p { margin: 0; text-wrap: pretty; }
+    .road span { text-wrap: pretty; }
+    a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 0.2em; }
+    a:hover { text-decoration-color: var(--green); }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .container { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
+    .skip { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--paper); padding: 8px 16px; font-family: var(--display); z-index: 30; }
+    .skip:focus-visible { top: 12px; }
+
+    .masthead { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
+    .wordmark { display: inline-flex; align-items: center; gap: 0.32em; font-size: 1.75rem; line-height: 1; text-decoration: none; }
+    .wordmark svg { width: 0.92em; height: 0.92em; flex: none; border-radius: 0.2em; }
+    .tag { font: 500 0.8rem/1 var(--display); color: var(--muted); border: 1px solid var(--rule); padding: 5px 8px; margin-left: 4px; }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
+    nav ul a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; }
+    nav ul a:hover { text-decoration-color: var(--green); }
+    @media (max-width: 52rem) { nav ul { display: none; } .tag { display: none; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font-size: 1rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s ease, color .15s ease, transform .1s ease; }
+    .btn--secondary { background: transparent; color: var(--ink); }
+    .btn:active { transform: scale(0.97); }
+    @media (hover: hover) { .btn:hover { background: var(--ink-2); } .btn--secondary:hover { background: var(--ink); color: var(--paper); } }
+
+    section { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--rule); }
+    .hero { border-top: 0; padding-block: clamp(48px, 7vw, 96px); }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+    .lead { color: var(--ink); font-size: clamp(1.15rem, 1.6vw, 1.3rem); line-height: 1.45; max-width: 44ch; margin-top: 24px; }
+    .note { color: var(--muted); font-size: 0.95rem; margin-top: 12px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; padding: 0; list-style: none; font: 500 0.95rem/1.3 var(--display); color: var(--ink); }
+    .facts li::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--green); margin-right: 8px; vertical-align: 1px; }
+
+    .signup { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; max-width: 30rem; }
+    .signup label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .signup input { flex: 1 1 14rem; min-height: 48px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 400 1rem var(--body); border-radius: 0; }
+    .signup input::placeholder { color: var(--muted); }
+
+    .plate { background: var(--ink); color: #d9d8d2; padding: clamp(24px, 3vw, 40px); }
+    .plate svg { display: block; width: 100%; height: auto; }
+
+    .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: start; margin-bottom: 40px; }
+    .head p { font-size: 1.15rem; color: var(--ink); max-width: 46ch; }
+    @media (max-width: 52rem) { .hero__grid, .head { grid-template-columns: minmax(0, 1fr); } }
+
+    .prose { max-width: 62ch; display: grid; gap: 16px; font-size: 1.15rem; }
+    .prose strong { color: var(--ink); font-weight: 400; font-style: italic; }
+
+    .rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); counter-reset: n; }
+    .rows li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); counter-increment: n; align-items: baseline; }
+    .rows li::before { content: counter(n); font: 800 1.35rem/1 var(--display); color: var(--green); font-variation-settings: "wdth" 75; }
+    @media (max-width: 40rem) { .rows li { grid-template-columns: 2rem minmax(0, 1fr); } .rows li p { grid-column: 2; } }
+
+    .road { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--ink); }
+    .road li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 16px; padding: 14px 0 14px 24px; border-bottom: 1px solid var(--rule); }
+    .road li:not(:first-child) { border-left: 3px dotted var(--rule); margin-left: -3px; }
+    .ver { font-weight: 700; color: var(--green-ink); }
+
+    .cta { background: var(--paper-2); }
+    .cta .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; }
+    @media (max-width: 52rem) { .cta .container { grid-template-columns: minmax(0, 1fr); } }
+
+    .colophon { border-top: 2px solid var(--ink); padding-block: 40px 56px; }
+    .colophon .container { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px 64px; }
+    .colophon ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-family: var(--display); }
+    .colophon p { max-width: 44ch; margin-top: 12px; }
+    @media (max-width: 40rem) { .colophon .container { grid-template-columns: minmax(0, 1fr); } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16171d"/><path d="M50 21 V45" stroke="#1e7a4c" stroke-width="3" stroke-linecap="round"/><rect x="10" y="17" width="34" height="8" rx="4" fill="#1e7a4c"/><rect x="14" y="29" width="30" height="8" rx="4" fill="#faf9f5"/><rect x="20" y="41" width="24" height="8" rx="4" fill="#faf9f5"/><circle cx="50" cy="21" r="4" fill="#1e7a4c"/><circle cx="50" cy="33" r="4" fill="#1e7a4c"/><circle cx="50" cy="45" r="4" fill="#1e7a4c"/></symbol></defs></svg>
 
-<body class="bg-neutral-950 overflow-x-hidden text-neutral-100 font-sans antialiased">
-
-  <!-- Nav -->
-  <header class="border-b border-white/5">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="https://patchbowl.dev/" class="flex items-center gap-2 font-semibold tracking-tight">
-        <span class="text-2xl leading-none">🥣</span>
-        <span>mcpOS</span>
-        <span class="hidden sm:inline text-[10px] uppercase tracking-widest text-bowl-400 border border-bowl-400/40 rounded px-1.5 py-0.5 ml-1">pre-alpha</span>
-      </a>
-      <nav class="flex items-center gap-5 text-sm text-neutral-400">
-        <a href="https://github.com/PatchBowl/patchbowl-mcp" class="hover:text-white transition">GitHub</a>
-        <a href="https://patchbowl.dev/#solutions" class="hover:text-white transition hidden sm:inline">Solutions</a>
-        <a href="#roadmap" class="hover:text-white transition">Roadmap</a>
-        <a href="https://github.com/PatchBowl/patchbowl-mcp" class="inline-flex items-center gap-1.5 bg-white text-black hover:bg-neutral-200 transition rounded-md px-3 py-1.5 text-sm font-medium">
-          ⭐ Star
-        </a>
+  <header class="masthead">
+    <div class="container bar">
+      <a class="wordmark" href="/"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>mcpOS<span class="tag">Pre-alpha</span></a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#what">What it does</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#roadmap">Roadmap</a></li>
+        </ul>
+        <a class="btn" href="https://github.com/PatchBowl/patchbowl-mcp">View on GitHub</a>
       </nav>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="absolute inset-0 grid-bg opacity-50"></div>
-    <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[800px] glow pointer-events-none"></div>
-
-    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-24 text-center">
-      <div class="inline-flex items-center gap-2 text-xs text-bowl-200 bg-bowl-500/10 border border-bowl-500/20 rounded-full px-3 py-1 mb-8">
-        <span class="w-1.5 h-1.5 rounded-full bg-bowl-400 animate-pulse"></span>
-        Building in the open · v0.0.1 lands soon
+  <main id="main">
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <h1>Every MCP server, set up once</h1>
+          <p class="lead">mcpOS is a control plane you host yourself. Install an MCP server once and Claude Desktop, Cursor, Cline, Windsurf and Zed all get it, with your API keys kept encrypted in one place.</p>
+          <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/patchbowl" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')">
+            <label for="email-top">Email address</label>
+            <input id="email-top" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+            <button class="btn" type="submit">Tell me when v0.1 ships</button>
+          </form>
+          <p class="note">One email when v0.1 ships. Unsubscribe from any email.</p>
+          <ul class="facts">
+            <li>Open source, AGPL-3.0</li>
+            <li>Runs on your own machine</li>
+            <li>Keys never written to client configs</li>
+          </ul>
+        </div>
+        <figure class="plate" aria-label="mcpOS writes one set of servers into every AI client" style="margin:0">
+          <svg viewBox="0 0 480 340" role="img" aria-labelledby="dg">
+            <title id="dg">mcpOS at the top, on your laptop or server, writing configs into Claude Desktop, Cursor, and Cline or Zed</title>
+            <g fill="none" stroke="#1e7a4c" stroke-width="2">
+              <path d="M240 128 V176 M80 176 H400 M80 176 V224 M240 176 V224 M400 176 V224"/>
+            </g>
+            <circle cx="80" cy="176" r="4" fill="#1e7a4c"/><circle cx="240" cy="176" r="4" fill="#1e7a4c"/><circle cx="400" cy="176" r="4" fill="#1e7a4c"/>
+            <rect x="150" y="24" width="180" height="104" fill="#faf9f5"/>
+            <use href="#mark" x="166" y="44" width="40" height="40"/>
+            <text x="216" y="72" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="#16171d">mcpOS</text>
+            <text x="166" y="110" font-family="Source Serif 4, serif" font-size="16" fill="#3a3b44">your laptop or server</text>
+            <g font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="16" fill="#faf9f5" text-anchor="middle">
+              <rect x="16" y="224" width="128" height="64" fill="none" stroke="#5e5f68"/><text x="80" y="254">Claude Desktop</text>
+              <rect x="176" y="224" width="128" height="64" fill="none" stroke="#5e5f68"/><text x="240" y="254">Cursor</text>
+              <rect x="336" y="224" width="128" height="64" fill="none" stroke="#5e5f68"/><text x="400" y="254">Cline, Zed</text>
+            </g>
+            <g font-family="Source Serif 4, serif" font-size="14" fill="#b9b8b2" text-anchor="middle">
+              <text x="80" y="274">config</text><text x="240" y="274">config</text><text x="400" y="274">configs</text>
+            </g>
+            <text x="252" y="160" font-family="Source Serif 4, serif" font-style="italic" font-size="15" fill="#b9b8b2">writes configs</text>
+          </svg>
+        </figure>
       </div>
+    </section>
 
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">
-        Patches for the messiest parts<br/>
-        of building with <span class="text-bowl-400">AI</span>.
-      </h1>
-
-      <p class="mt-6 text-lg sm:text-xl text-neutral-400 max-w-2xl mx-auto">
-        Self-host one control plane for all your MCP servers.
-        Install once, sync everywhere, and never edit a config file again.
-      </p>
-
-      <!-- Email capture -->
-      <form
-        action="https://buttondown.com/api/emails/embed-subscribe/patchbowl"
-        method="post"
-        target="popupwindow"
-        onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')"
-        class="mt-10 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-        <input
-          type="email"
-          name="email"
-          required
-          placeholder="you@dev.email"
-          class="flex-1 bg-white/5 border border-white/10 rounded-md px-4 py-3 text-sm placeholder:text-neutral-400 focus:outline-none focus:border-bowl-400 focus:ring-1 focus:ring-bowl-400" />
-        <button type="submit" class="bg-bowl-500 hover:bg-bowl-600 transition text-black font-semibold rounded-md px-5 py-3 text-sm">
-          Get launch alert
-        </button>
-      </form>
-      <p class="mt-3 text-xs text-neutral-400">No spam. One email when v0.1 ships. Unsubscribe instantly.</p>
-
-      <div class="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6 text-xs text-neutral-400 whitespace-nowrap">
-        <span>🔓 AGPL-3.0</span>
-        <span>·</span>
-        <span>🏠 Self-host</span>
-        <span>·</span>
-        <span>🔐 Secrets stay yours</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- The problem -->
-  <section class="border-t border-white/5">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3">The problem</p>
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-6">Your MCP setup is a mess.</h2>
-      <p class="text-neutral-400 leading-relaxed">
-        You're building with AI. You use Claude Desktop <em>and</em> Cursor <em>and</em> Cline.
-        Every one speaks MCP. Every one has its own JSON config in its own weird location.
-        Every server you install means editing all of them by hand, pasting API keys in plaintext, and praying.
-      </p>
-      <p class="text-neutral-400 leading-relaxed mt-4">
-        When something breaks, there are no logs. When you upgrade, nothing tells you.
-        When a teammate joins, you send them a Notion doc.
-      </p>
-      <p class="text-neutral-200 leading-relaxed mt-4 font-medium">
-        This is the patchbowl. The mess where patches go to die.
-      </p>
-    </div>
-  </section>
-
-  <!-- What it does -->
-  <section class="border-t border-white/5">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
-      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3 text-center">What mcpOS does</p>
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-12 text-center">One bowl. Every client. Yours.</h2>
-
-      <div class="grid sm:grid-cols-2 gap-6">
-        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
-          <div class="text-2xl mb-3">🔁</div>
-          <h3 class="font-semibold mb-1.5">Install once, sync everywhere</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">Pick a server from the catalog. mcpOS writes the config into Claude Desktop, Cursor, Cline, Windsurf, and Zed.</p>
-        </div>
-
-        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
-          <div class="text-2xl mb-3">🔐</div>
-          <h3 class="font-semibold mb-1.5">Secrets that aren't plaintext</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">API keys live encrypted in mcpOS. Injected at runtime. Never written into your client configs.</p>
-        </div>
-
-        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
-          <div class="text-2xl mb-3">📡</div>
-          <h3 class="font-semibold mb-1.5">Health you can see</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">Know which servers are running, which crashed, and why. Logs in one place.</p>
-        </div>
-
-        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
-          <div class="text-2xl mb-3">📦</div>
-          <h3 class="font-semibold mb-1.5">A catalog you can trust</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">Curated. Community-PR'd. Version-pinned. Not random GitHub repos.</p>
-        </div>
-
-        <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6 sm:col-span-2">
-          <div class="text-2xl mb-3">🏠</div>
-          <h3 class="font-semibold mb-1.5">Your machine, your rules</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">Single binary or Docker Compose. Runs on your laptop, your homelab, or a <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md" class="text-bowl-400 hover:underline">$6/mo droplet</a>. No telemetry. No account required.</p>
+    <section id="problem">
+      <div class="container head">
+        <h2>Every client keeps its own copy</h2>
+        <div class="prose">
+          <p>Claude Desktop, Cursor and Cline all speak MCP, and each keeps its own JSON config in its own place. Every server you add means editing each one by hand and pasting API keys in plain text.</p>
+          <p>When a server breaks there are no logs. When it updates, nothing tells you. When a teammate joins, you send them a document of steps. <strong>mcpOS keeps one list, and every client reads from it.</strong></p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Diagram -->
-  <section class="border-t border-white/5">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3 text-center">How it works</p>
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-10 text-center">mcpOS is the source of truth.<br/>Your clients are read replicas.</h2>
+    <section id="what">
+      <div class="container">
+        <div class="head"><h2>What mcpOS does</h2><p>One bowl of servers, served to every client you use.</p></div>
+        <ol class="rows">
+          <li><h3>Install once, sync everywhere</h3><p>Pick a server from the catalogue. mcpOS writes the config into Claude Desktop, Cursor, Cline, Windsurf and Zed.</p></li>
+          <li><h3>Secrets kept encrypted</h3><p>API keys live encrypted in mcpOS and are added at run time. They are never written into a client config.</p></li>
+          <li><h3>Health you can see</h3><p>Which servers are running, which crashed and why, with the logs in one place.</p></li>
+          <li><h3>A catalogue you can check</h3><p>Every entry is reviewed, pinned to a version and added by pull request. <a href="https://github.com/PatchBowl/patchbowl-mcp/tree/main/catalog">Read the catalogue</a>.</p></li>
+          <li><h3>Your machine, your rules</h3><p>One binary or Docker Compose, on your laptop, a home server or a <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md">$6 a month droplet</a>. No telemetry and no account.</p></li>
+        </ol>
+      </div>
+    </section>
 
-      <pre class="text-xs sm:text-sm font-mono bg-black/40 border border-white/5 rounded-lg p-6 overflow-x-auto text-neutral-300 leading-relaxed">
-                  ┌──────────────────┐
-                  │      mcpOS       │
-                  │  (your droplet   │
-                  │   or laptop)     │
-                  └────────┬─────────┘
-                           │ writes configs
-          ┌────────────────┼────────────────┐
-          ▼                ▼                ▼
- ┌───────────────┐ ┌──────────────┐ ┌──────────────┐
- │ Claude Desktop│ │    Cursor    │ │ Cline / Zed  │
- │   (config)    │ │   (config)   │ │  (configs)   │
- └───────────────┘ └──────────────┘ └──────────────┘</pre>
-    </div>
-  </section>
+    <section id="how">
+      <div class="container head">
+        <h2>One source of truth</h2>
+        <div class="prose">
+          <p>mcpOS holds the list of servers, their versions and their keys. Each AI client gets a config written from that list, so changing a server in mcpOS changes it everywhere.</p>
+          <p>Nothing is sent to Patchbowl. mcpOS runs where you put it.</p>
+        </div>
+      </div>
+    </section>
 
-  <!-- Roadmap -->
-  <section id="roadmap" class="border-t border-white/5">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3">Roadmap</p>
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Beyond MCP.</h2>
-      <p class="text-sm text-neutral-400 -mt-4 mb-6">Open source, from <a href="https://patchbowl.dev/" class="text-bowl-400 hover:underline">Patchbowl</a>.</p>
-      <ul class="space-y-3 text-neutral-300">
-        <li class="flex gap-3"><span class="text-bowl-400">v0.1</span>MCP catalog, multi-client sync, encrypted secrets, self-host on DigitalOcean</li>
-        <li class="flex gap-3"><span class="text-bowl-400">v0.2</span>Team mode: share an mcpOS instance with your team, RBAC for secrets</li>
-        <li class="flex gap-3"><span class="text-bowl-400">v0.3</span>Server audit: automated security scoring per catalog entry</li>
-        <li class="flex gap-3"><span class="text-bowl-400">v0.4</span>Custom server builder: wrap any API as an MCP server from the UI</li>
-        <li class="flex gap-3"><span class="text-bowl-400">v1.0+</span>More patches: prompt packs, agent skills, model configs</li>
+    <section id="roadmap">
+      <div class="container">
+        <div class="head"><h2>Roadmap</h2><p>mcpOS is pre-alpha and built in the open. Plans can change.</p></div>
+        <ol class="road">
+          <li><span class="ver">v0.1</span><span>MCP catalogue, sync to every client, encrypted secrets, self-hosting on DigitalOcean</span></li>
+          <li><span class="ver">v0.2</span><span>Team mode: share one mcpOS with your team, with roles for secrets</span></li>
+          <li><span class="ver">v0.3</span><span>Server audit: a security score for every catalogue entry</span></li>
+          <li><span class="ver">v0.4</span><span>Server builder: wrap any API as an MCP server from the interface</span></li>
+          <li><span class="ver">v1.0+</span><span>Prompt packs, agent skills and model configs, managed the same way</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="cta" id="updates">
+      <div class="container">
+        <div>
+          <h2>Hear when v0.1 ships</h2>
+          <p class="lead" style="margin-top:16px">Or follow along on GitHub, where every change lands first.</p>
+        </div>
+        <div>
+          <form class="signup" style="margin-top:0" action="https://buttondown.com/api/emails/embed-subscribe/patchbowl" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')">
+            <label for="email-bottom">Email address</label>
+            <input id="email-bottom" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+            <button class="btn" type="submit">Subscribe</button>
+          </form>
+          <p class="note"><a href="https://github.com/PatchBowl/patchbowl-mcp">GitHub</a> · <a href="https://github.com/PatchBowl/patchbowl-mcp/discussions">Discussions</a> · <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md">Self-host guide</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div class="container">
+      <div>
+        <a class="wordmark" href="/" style="font-size:1.5rem"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>mcpOS</a>
+        <p>mcpOS is open source under the AGPL-3.0, from <a href="https://patchbowl.dev/">Patchbowl</a>, a product of Baxter &amp; Third. Write to <a href="mailto:team@patchbowl.dev">team@patchbowl.dev</a>.</p>
+      </div>
+      <ul>
+        <li><a href="https://github.com/PatchBowl/patchbowl-mcp">GitHub</a></li>
+        <li><a href="https://patchbowl.dev/">All Patchbowl solutions</a></li>
+        <li><a href="https://patchbowl.dev/privacy/">Privacy policy</a></li>
+        <li><a href="https://patchbowl.dev/terms/">Terms</a></li>
       </ul>
     </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section class="border-t border-white/5">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center">
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Be there when v0.1 drops.</h2>
-      <p class="mt-3 text-neutral-400">We're shipping every week. The launch list gets first access.</p>
-
-      <form
-        action="https://buttondown.com/api/emails/embed-subscribe/patchbowl"
-        method="post"
-        target="popupwindow"
-        onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')"
-        class="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-        <input
-          type="email"
-          name="email"
-          required
-          placeholder="you@dev.email"
-          class="flex-1 bg-white/5 border border-white/10 rounded-md px-4 py-3 text-sm placeholder:text-neutral-400 focus:outline-none focus:border-bowl-400 focus:ring-1 focus:ring-bowl-400" />
-        <button type="submit" class="bg-bowl-500 hover:bg-bowl-600 transition text-black font-semibold rounded-md px-5 py-3 text-sm">
-          Subscribe
-        </button>
-      </form>
-
-      <div class="mt-10 flex items-center justify-center gap-5 text-sm text-neutral-400">
-        <a href="https://github.com/PatchBowl/patchbowl-mcp" class="hover:text-white transition">GitHub</a>
-        <span>·</span>
-        <a href="https://github.com/PatchBowl/patchbowl-mcp/discussions" class="hover:text-white transition">Discussions</a>
-        <span>·</span>
-        <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md" class="hover:text-white transition">Self-host</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="border-t border-white/5">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
-      <div class="flex items-center gap-2">
-        <span class="text-base">🥣</span>
-        <span>mcpOS · AGPL-3.0</span>
-      </div>
-      <div class="flex gap-5"><a href="https://patchbowl.dev/" class="hover:text-white transition">All solutions</a><a href="https://patchbowl.dev/universityos/" class="hover:text-white transition">universityOS</a><a href="https://patchbowl.dev/pulseos/" class="hover:text-white transition">pulseOS</a></div>
-    </div>
   </footer>
-
 </body>
 </html>

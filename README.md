@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="site/favicon.svg" width="72" height="72" alt="The mcpOS mark: the Patchbowl stacked bowl wired to a green rail">
+
 # mcpOS
 
-By [Patchbowl](https://patchbowl.dev).
+**Every MCP server, set up once.**
 
-**Patches for the messiest parts of building with AI.**
+Open source, from [Patchbowl](https://patchbowl.dev).
 
 Self-host one control plane for all your MCP servers.
 Install once, sync everywhere, never edit a config file again.

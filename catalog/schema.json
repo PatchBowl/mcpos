@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/PatchBowl/patchbowl-mcp/main/catalog/schema.json",
+  "$id": "https://raw.githubusercontent.com/PatchBowl/mcpos/main/catalog/schema.json",
   "title": "mcpOS catalogue entry",
   "description": "One MCP server in the mcpOS catalogue (catalog/<id>.yaml). The validator also checks that the runtime starts the pinned version, that secrets never appear in arguments, and that every placeholder in args names a declared setting.",
   "type": "object",

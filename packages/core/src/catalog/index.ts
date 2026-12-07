@@ -11,7 +11,7 @@ import bundledJson from "./catalog.json" with { type: "json" };
 
 /** Where `mcpos catalog refresh` fetches the latest reviewed catalogue from. */
 export const CATALOG_URL =
-  "https://raw.githubusercontent.com/PatchBowl/patchbowl-mcp/main/packages/core/src/catalog/catalog.json";
+  "https://raw.githubusercontent.com/PatchBowl/mcpos/main/packages/core/src/catalog/catalog.json";
 
 /** The refreshed catalogue, kept in the data directory. */
 export const CATALOG_CACHE_FILE = "catalog.json";

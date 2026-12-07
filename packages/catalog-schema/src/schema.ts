@@ -261,7 +261,7 @@ export type SecretType = (typeof SECRET_TYPES)[number];
 export type SettingType = (typeof SETTING_TYPES)[number];
 
 export const SCHEMA_ID =
-  "https://raw.githubusercontent.com/PatchBowl/patchbowl-mcp/main/catalog/schema.json";
+  "https://raw.githubusercontent.com/PatchBowl/mcpos/main/catalog/schema.json";
 
 /** JSON Schema for editors and other tools. Cross-field rules live only in the Zod schema. */
 export function catalogJsonSchema(): Record<string, unknown> {

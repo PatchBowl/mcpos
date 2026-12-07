@@ -55,8 +55,8 @@ Proposed, to confirm before M0 starts:
 - **Catalogue entry file:** keep `patchbowl.yaml` in server repos (the template
   already ships it) and also accept `mcpos.yaml`; catalogue files in this repo
   stay `catalog/<id>.yaml`.
-- **Repository name:** `patchbowl-mcp` can stay, or be renamed `mcpos` (GitHub
-  redirects the old URL). Your call; nothing in the build depends on it.
+- **Repository name: `mcpos`.** Renamed from `patchbowl-mcp` on 2026-12-07;
+  GitHub redirects the old URL.
 
 ## 3. Milestones to v0.1 (about 9 weeks)
 

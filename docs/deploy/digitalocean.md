@@ -61,7 +61,7 @@ docker run -d \
   -p 80:3000 \
   -v patchbowl-data:/data \
   -e PATCHBOWL_ADMIN_PASSWORD=<choose-a-strong-password> \
-  ghcr.io/patchbowl/patchbowl-mcp:latest
+  ghcr.io/patchbowl/mcpos:latest
 ```
 
 Open `http://<droplet-ip>` and log in.
@@ -89,7 +89,7 @@ docker run -d \
   -p 127.0.0.1:3000:3000 \
   -v patchbowl-data:/data \
   -e PATCHBOWL_ADMIN_PASSWORD=<strong-password> \
-  ghcr.io/patchbowl/patchbowl-mcp:latest
+  ghcr.io/patchbowl/mcpos:latest
 
 systemctl reload caddy
 ```

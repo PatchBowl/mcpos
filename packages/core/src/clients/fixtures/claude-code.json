@@ -1,0 +1,24 @@
+{
+  "numStartups": 42,
+  "theme": "dark",
+  "mcpServers": {
+    "my-db": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["my-db-mcp"],
+      "env": {}
+    }
+  },
+  "projects": {
+    "/Users/ada/code/app": {
+      "allowedTools": [],
+      "mcpServers": {
+        "mcpos-github": {
+          "type": "stdio",
+          "command": "a-project-server",
+          "args": []
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Smoke test for a compiled mcpos binary: catalogue, service, vault and launcher.
+# Smoke test for a compiled mcpos binary: catalogue, service, vault, launcher and
+# client sync.
 # Usage: scripts/smoke.sh ./dist/mcpos
 set -euo pipefail
 
@@ -31,6 +32,21 @@ if "$bin" run brave-search 2> "$work/run.err"; then
   exit 1
 fi
 grep -q "mcpos secrets set brave-search BRAVE_API_KEY" "$work/run.err"
+
+# Client sync: write a server into a Cursor config under a scratch home, keep the
+# user's own entry, then put the file back.
+mkdir -p "$work/home/.cursor"
+printf '{"mcpServers": {"mine": {"command": "x"}}}\n' > "$work/home/.cursor/mcp.json"
+home="$work/home"
+if command -v cygpath > /dev/null; then home="$(cygpath -w "$home")"; fi
+HOME="$home" USERPROFILE="$home" "$bin" install time --client cursor
+grep -q '"mcpos-time"' "$work/home/.cursor/mcp.json"
+grep -q '"mine"' "$work/home/.cursor/mcp.json"
+HOME="$home" USERPROFILE="$home" "$bin" restore cursor
+if grep -q '"mcpos-time"' "$work/home/.cursor/mcp.json"; then
+  echo "restore left the mcpos-time entry behind" >&2
+  exit 1
+fi
 
 # The plaintext must not be anywhere in the data directory.
 if grep -rqa 'smoke-token-value-1234' "$MCPOS_DATA_DIR"; then

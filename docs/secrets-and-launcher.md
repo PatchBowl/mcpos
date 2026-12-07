@@ -12,8 +12,8 @@ mcpos settings set filesystem ALLOWED_DIRECTORIES ~/code ~/notes
 mcpos run github                                     # what a client config runs
 ```
 
-A client config entry written by mcpOS (from M3 on) looks like this, with no key
-in it:
+A client config entry written by `mcpos install` looks like this, with no key in
+it (see [client-adapters.md](client-adapters.md)):
 
 ```json
 { "command": "mcpos", "args": ["run", "github"] }

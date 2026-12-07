@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "mcpos-filesystem": {
+      "type": "stdio",
+      "command": "/usr/local/bin/mcpos",
+      "args": [
+        "run",
+        "filesystem"
+      ],
+      "tools": [
+        "*"
+      ]
+    },
+    "mcpos-github": {
+      "type": "stdio",
+      "command": "/usr/local/bin/mcpos",
+      "args": [
+        "run",
+        "github"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

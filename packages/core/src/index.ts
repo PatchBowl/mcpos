@@ -1,4 +1,18 @@
 export * from "./catalog/index.ts";
+export * from "./clients/adapters.ts";
+export * from "./clients/config.ts";
+export * from "./clients/diff.ts";
+export {
+  ClientManager,
+  type ClientManagerOptions,
+  type ClientResult,
+  type ClientStatus,
+  launcherCommand,
+  type RestoreResult,
+  UnknownClientError,
+  UnknownServerError,
+} from "./clients/manager.ts";
+export * from "./clients/state.ts";
 export * from "./constants.ts";
 export * from "./launcher/plan.ts";
 export * from "./launcher/run.ts";

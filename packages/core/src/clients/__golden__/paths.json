@@ -1,0 +1,202 @@
+{
+  "claude-desktop": {
+    "darwin": {
+      "config": [
+        "/Users/ada/Library/Application Support/Claude/claude_desktop_config.json"
+      ],
+      "markers": [
+        "/Users/ada/Library/Application Support/Claude"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.config/Claude/claude_desktop_config.json"
+      ],
+      "markers": [
+        "/home/ada/.config/Claude"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Claude\\claude_desktop_config.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Claude"
+      ]
+    }
+  },
+  "claude-code": {
+    "darwin": {
+      "config": [
+        "/Users/ada/.claude.json"
+      ],
+      "markers": [
+        "/Users/ada/.claude.json",
+        "/Users/ada/.claude"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.claude.json"
+      ],
+      "markers": [
+        "/home/ada/.claude.json",
+        "/home/ada/.claude"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\.claude.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\.claude.json",
+        "C:\\Users\\ada\\.claude"
+      ]
+    }
+  },
+  "cursor": {
+    "darwin": {
+      "config": [
+        "/Users/ada/.cursor/mcp.json"
+      ],
+      "markers": [
+        "/Users/ada/.cursor"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.cursor/mcp.json"
+      ],
+      "markers": [
+        "/home/ada/.cursor"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\.cursor\\mcp.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\.cursor"
+      ]
+    }
+  },
+  "cline": {
+    "darwin": {
+      "config": [
+        "/Users/ada/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
+        "/Users/ada/.cline/data/settings/cline_mcp_settings.json"
+      ],
+      "markers": [
+        "/Users/ada/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev",
+        "/Users/ada/.cline/data"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
+        "/home/ada/.cline/data/settings/cline_mcp_settings.json"
+      ],
+      "markers": [
+        "/home/ada/.config/Code/User/globalStorage/saoudrizwan.claude-dev",
+        "/home/ada/.cline/data"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Code\\User\\globalStorage\\saoudrizwan.claude-dev\\settings\\cline_mcp_settings.json",
+        "C:\\Users\\ada\\.cline\\data\\settings\\cline_mcp_settings.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Code\\User\\globalStorage\\saoudrizwan.claude-dev",
+        "C:\\Users\\ada\\.cline\\data"
+      ]
+    }
+  },
+  "windsurf": {
+    "darwin": {
+      "config": [
+        "/Users/ada/.config/devin/mcp_config.json",
+        "/Users/ada/.codeium/windsurf/mcp_config.json"
+      ],
+      "markers": [
+        "/Users/ada/.config/devin",
+        "/Users/ada/.codeium/windsurf"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.config/devin/mcp_config.json",
+        "/home/ada/.codeium/windsurf/mcp_config.json"
+      ],
+      "markers": [
+        "/home/ada/.config/devin",
+        "/home/ada/.codeium/windsurf"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\AppData\\Roaming\\devin\\mcp_config.json",
+        "C:\\Users\\ada\\.codeium\\windsurf\\mcp_config.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\AppData\\Roaming\\devin",
+        "C:\\Users\\ada\\.codeium\\windsurf"
+      ]
+    }
+  },
+  "zed": {
+    "darwin": {
+      "config": [
+        "/Users/ada/.config/zed/settings.json"
+      ],
+      "markers": [
+        "/Users/ada/.config/zed"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.config/zed/settings.json"
+      ],
+      "markers": [
+        "/home/ada/.config/zed"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Zed\\settings.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\AppData\\Roaming\\Zed"
+      ]
+    }
+  },
+  "vscode": {
+    "darwin": {
+      "config": [
+        "/Users/ada/.copilot/mcp-config.json"
+      ],
+      "markers": [
+        "/Users/ada/.copilot",
+        "/Users/ada/Library/Application Support/Code/User"
+      ]
+    },
+    "linux": {
+      "config": [
+        "/home/ada/.copilot/mcp-config.json"
+      ],
+      "markers": [
+        "/home/ada/.copilot",
+        "/home/ada/.config/Code/User"
+      ]
+    },
+    "win32": {
+      "config": [
+        "C:\\Users\\ada\\.copilot\\mcp-config.json"
+      ],
+      "markers": [
+        "C:\\Users\\ada\\.copilot",
+        "C:\\Users\\ada\\AppData\\Roaming\\Code\\User"
+      ]
+    }
+  }
+}

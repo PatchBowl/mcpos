@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "weather": {
+      "command": "node",
+      "args": ["/Users/ada/weather/build/index.js"]
+    },
+    "mcpos-github": {
+      "command": "/usr/local/bin/mcpos",
+      "args": ["run", "github"]
+    },
+    "mcpos-filesystem": {
+      "command": "/usr/local/bin/mcpos",
+      "args": [
+        "run",
+        "filesystem"
+      ]
+    }
+  },
+  "globalShortcut": "Ctrl+Space"
+}

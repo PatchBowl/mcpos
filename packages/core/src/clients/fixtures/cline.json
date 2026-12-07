@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "mcpos-github": {
+      "command": "mcpos",
+      "args": ["run", "github"],
+      "disabled": false,
+      "autoApprove": ["get_file_contents"],
+      "timeout": 60
+    },
+    "local-notes": {
+      "command": "node",
+      "args": ["/opt/notes/server.js"],
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"remote-docs": {
+			"serverUrl": "https://docs.example.com/mcp",
+			"headers": { "Authorization": "Bearer ${env:DOCS_TOKEN}" }
+		}
+	}
+}

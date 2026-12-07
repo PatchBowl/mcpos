@@ -1,4 +1,5 @@
 import { CATEGORIES, type CatalogEntry, type Fetch } from "@mcpos/catalog-schema";
+import { clients, install, restore, sync, uninstall } from "./clients.ts";
 import { logs, runCommand, runs, secrets, serve, settings } from "./commands.ts";
 import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
 
@@ -8,6 +9,7 @@ import {
   dataDir as defaultDataDir,
   findEntry,
   loadCatalog,
+  type PathEnv,
   PRODUCT_NAME,
   refreshCatalog,
   type ServiceClient,
@@ -21,6 +23,10 @@ export interface CliDeps {
   readSecret?: (prompt: string) => Promise<string>;
   /** The service to talk to. Defaults to the one found through the data directory. */
   connect?: () => Promise<ServiceClient>;
+  /** Where client configs are looked for. Defaults to this machine's home and platform. */
+  pathEnv?: PathEnv;
+  /** The executable client entries start. Defaults to this binary when compiled. */
+  launcher?: string;
 }
 
 export const HELP = `${PRODUCT_NAME} ${VERSION}: every MCP server, set up once.
@@ -35,6 +41,15 @@ Commands:
   catalog list [--category <name>] [--json]   List the servers in the catalogue
   catalog show <id> [--json]                  Show one server: source, runtime, secrets
   catalog refresh [--url <https url>]         Fetch the latest reviewed catalogue
+
+  install <id...> [--client <c,...>]          Add servers to every AI client (--dry-run shows the diff)
+  uninstall <id...> [--client <c,...>]        Take servers out of every AI client
+  sync [--client <c,...>] [--dry-run]         Bring client configs in line with what is installed
+  clients                                     Which AI clients mcpOS found, and whether they are in sync
+  clients enable <client> [--path <file>]     Manage a client, optionally at a config file you name
+  clients disable <client>                    Stop managing a client and remove mcpOS's entries
+  restore [<client>] [--backup <n>]           Put back a config from before mcpOS changed it
+  restore --list [<client>]                   List the backups mcpOS has taken
 
   secrets list <id>                           Show which secrets are set (names only)
   secrets set <id> <KEY>                      Store a secret, read from a hidden prompt or stdin
@@ -57,7 +72,10 @@ Options:
   -h, --help     Show this help
   -v, --version  Print the version
 
-More commands arrive with each milestone: sync, doctor, ui.
+Clients: claude-desktop, claude-code, cursor, cline, windsurf, zed, vscode.
+mcpOS only ever touches entries named mcpos-<id>, and backs up every file first.
+
+More commands arrive with each milestone: doctor, ui.
 `;
 
 function formatList(entries: readonly CatalogEntry[]): string {
@@ -187,5 +205,10 @@ export async function run(
   if (command === "settings") return settings(rest, deps);
   if (command === "runs") return runs(rest, deps);
   if (command === "logs") return logs(rest, deps);
+  if (command === "install") return install(rest, deps);
+  if (command === "uninstall") return uninstall(rest, deps);
+  if (command === "sync") return sync(rest, deps);
+  if (command === "clients") return clients(rest, deps);
+  if (command === "restore") return restore(rest, deps);
   return usage(`unknown command "${command}". Run "mcpos help" for the list.`);
 }

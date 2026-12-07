@@ -1,6 +1,6 @@
 import { mkdtemp } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { memoryKeyProvider, type RunningService, ServiceClient, startService } from "@mcpos/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { removeTestDir } from "../../core/src/testing/remove-dir.ts";
@@ -99,7 +99,7 @@ describe("settings", () => {
   it("takes several values for a path list", async () => {
     await cli("settings", "set", "filesystem", "ALLOWED_DIRECTORIES", "/srv/a", "/srv/b");
     const list = await cli("settings", "list", "filesystem");
-    expect(list.stdout).toContain("/srv/a, /srv/b");
+    expect(list.stdout).toContain(`${resolve("/srv/a")}, ${resolve("/srv/b")}`);
   });
 
   it("shows defaults and clears values", async () => {

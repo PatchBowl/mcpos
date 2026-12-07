@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🥣 Patchbowl
+# mcpOS
+
+By [Patchbowl](https://patchbowl.dev).
 
 **Patches for the messiest parts of building with AI.**
 
@@ -27,11 +29,11 @@ When something breaks, there are no logs. When you upgrade, nothing tells you. W
 
 This is the patchbowl. The mess where patches go to die.
 
-## What Patchbowl does
+## What mcpOS does
 
-Patchbowl is one self-hosted control plane that owns the truth about *your* MCP servers.
+mcpOS is one self-hosted control plane that owns the truth about *your* MCP servers.
 
-- **Install once, sync everywhere.** Pick a server from the catalog → Patchbowl writes it into Claude Desktop, Cursor, Cline, Windsurf, and Zed in one go.
+- **Install once, sync everywhere.** Pick a server from the catalog → mcpOS writes it into Claude Desktop, Cursor, Cline, Windsurf, and Zed in one go.
 - **Secrets that aren't plaintext.** API keys are stored encrypted, injected at runtime, never written to your client configs.
 - **Health you can see.** Know which servers are running, which crashed, and why. Logs in one place.
 - **A catalog you can trust.** Curated, community-PR'd, version-pinned MCP servers, not random GitHub repos.
@@ -54,7 +56,7 @@ Open `http://localhost:3000`, pick servers from the catalog, click install. Done
 
 ```
                       ┌──────────────────┐
-                      │    Patchbowl     │
+                      │      mcpOS       │
                       │  (your droplet   │
                       │   or laptop)     │
                       └────────┬─────────┘
@@ -67,7 +69,7 @@ Open `http://localhost:3000`, pick servers from the catalog, click install. Done
      └───────────────┘ └──────────────┘ └──────────────┘
 ```
 
-Patchbowl is the source of truth. Your clients are read replicas.
+mcpOS is the source of truth. Your clients are read replicas.
 
 ## What's in the bowl (v1)
 
@@ -79,18 +81,18 @@ Patchbowl is the source of truth. Your clients are read replicas.
 
 ## Roadmap
 
-- 🔜 Team mode: share a Patchbowl with your team, RBAC for secrets
+- 🔜 Team mode: share an mcpOS instance with your team, RBAC for secrets
 - 🔜 Server audit: automated security scoring for each catalog entry
 - 🔜 Custom server builder: wrap any HTTP API as an MCP server from the UI
 - 🔜 More patches: beyond MCP. Prompt packs, agent skills, model configs.
 
 ## Self-host on DigitalOcean
 
-A `$6/mo` basic droplet runs Patchbowl comfortably. Full guide: [`docs/deploy/digitalocean.md`](docs/deploy/digitalocean.md).
+A `$6/mo` basic droplet runs mcpOS comfortably. Full guide: [`docs/deploy/digitalocean.md`](docs/deploy/digitalocean.md).
 
 ## Why "Patchbowl"?
 
-Because the MCP ecosystem is a bowl of half-stuck patches right now, and we're going to clean it up, one server at a time. The plan is to keep going: every messy corner of AI development gets a patch in the bowl.
+mcpOS comes from Patchbowl, named for the MCP ecosystem as it is right now: a bowl of half-stuck patches, and we're going to clean it up, one server at a time. The plan is to keep going: every messy corner of AI development gets a patch in the bowl.
 
 ## Contributing
 

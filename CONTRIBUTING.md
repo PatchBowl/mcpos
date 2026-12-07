@@ -1,6 +1,6 @@
-# Contributing to Patchbowl
+# Contributing to mcpOS
 
-Thanks for being here. Patchbowl is small, early, and shaped heavily by the people who show up first, and that includes you.
+Thanks for being here. mcpOS is small, early, and shaped heavily by the people who show up first, and that includes you.
 
 ## The fastest way to help
 
@@ -8,7 +8,7 @@ Thanks for being here. Patchbowl is small, early, and shaped heavily by the peop
 
 ## Other ways to help
 
-- **Try Patchbowl and break it.** File an issue with what you tried and what happened.
+- **Try mcpOS and break it.** File an issue with what you tried and what happened.
 - **Improve docs.** If something in the README or docs/ tripped you up, a PR fixing it is enormously valuable.
 - **Pick up a `good-first-issue`.** We label these weekly. Comment on the issue before you start so we don't double up.
 - **Bigger features.** Open an issue first to discuss the approach before writing code. Saves us both time.
@@ -26,7 +26,7 @@ Thanks for being here. Patchbowl is small, early, and shaped heavily by the peop
 
 ## Licensing
 
-Patchbowl is [AGPL-3.0](LICENSE). By contributing, you agree your contributions are licensed under the same terms.
+mcpOS is [AGPL-3.0](LICENSE). By contributing, you agree your contributions are licensed under the same terms.
 
 ## Questions?
 

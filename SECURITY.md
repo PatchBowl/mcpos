@@ -1,10 +1,10 @@
 # Security Policy
 
-Patchbowl handles MCP server configs and encrypted API keys. Security matters, and we take reports seriously.
+mcpOS handles MCP server configs and encrypted API keys. Security matters, and we take reports seriously.
 
 ## Supported versions
 
-Patchbowl is **pre-alpha**. There are no stable releases yet, and we patch security issues only against `main`.
+mcpOS is **pre-alpha**. There are no stable releases yet, and we patch security issues only against `main`.
 
 | Version | Supported |
 | ------- | --------- |
@@ -47,7 +47,7 @@ Include in your report:
 ## Scope
 
 **In scope:**
-- The Patchbowl server (the binary / container itself)
+- The mcpOS server (the binary / container itself)
 - Catalog YAML schema (injection, unsafe deserialization)
 - Encrypted secret storage
 - Client config writers (Claude Desktop, Cursor, Cline, Windsurf, Zed)
@@ -56,7 +56,7 @@ Include in your report:
 **Out of scope:**
 - Vulnerabilities in MCP servers listed in the catalog: report those upstream to the server's maintainer
 - Vulnerabilities in client AI tools (Claude Desktop, Cursor, etc.): report upstream
-- Issues that require a malicious operator to already have admin access to your Patchbowl instance (you've already lost)
+- Issues that require a malicious operator to already have admin access to your mcpOS instance (you've already lost)
 - Denial of service via resource exhaustion against a self-hosted instance
 - Social engineering of maintainers or contributors
 
@@ -70,4 +70,4 @@ We follow **coordinated disclosure**:
 
 ## Thank you
 
-Security research makes OSS infrastructure safer for everyone. We appreciate the time you put into making Patchbowl better.
+Security research makes OSS infrastructure safer for everyone. We appreciate the time you put into making mcpOS better.

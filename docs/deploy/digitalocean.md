@@ -1,8 +1,8 @@
-# Deploy Patchbowl on DigitalOcean
+# Deploy mcpOS on DigitalOcean
 
-This guide walks through three ways to self-host Patchbowl on DigitalOcean, from easiest to most flexible.
+This guide walks through three ways to self-host mcpOS on DigitalOcean, from easiest to most flexible.
 
-> 💸 **Cost:** A `$6/mo` basic droplet runs Patchbowl comfortably for a solo dev. Team deployments can use `$12–24/mo` droplets.
+> 💸 **Cost:** A `$6/mo` basic droplet runs mcpOS comfortably for a solo dev. Team deployments can use `$12–24/mo` droplets.
 
 ---
 
@@ -14,7 +14,7 @@ The fastest path. DigitalOcean App Platform handles the build, deploy, TLS, and 
 
 1. Click the button above (you'll need a DO account).
 2. App Platform reads `.do/app.yaml` from this repo (coming soon) and provisions:
-   - A web service running the Patchbowl container
+   - A web service running the mcpOS container
    - A managed volume for persistent SQLite + secrets storage
 3. Pick a region near you. App Platform assigns an `ondigitalocean.app` URL.
 4. Open the URL. Done.
@@ -48,13 +48,13 @@ curl -fsSL https://get.docker.com | sh
 systemctl enable --now docker
 ```
 
-### 3. Run Patchbowl
+### 3. Run mcpOS
 
 ```bash
 # Create a persistent volume for the database + secrets
 docker volume create patchbowl-data
 
-# Run Patchbowl
+# Run mcpOS
 docker run -d \
   --name patchbowl \
   --restart unless-stopped \
@@ -68,7 +68,7 @@ Open `http://<droplet-ip>` and log in.
 
 ### 4. Add HTTPS (recommended)
 
-Point a domain at the droplet, then put Caddy in front of Patchbowl for automatic Let's Encrypt:
+Point a domain at the droplet, then put Caddy in front of mcpOS for automatic Let's Encrypt:
 
 ```bash
 # Install Caddy
@@ -100,7 +100,7 @@ Open `https://patchbowl.yourdomain.com`.
 
 ## Option 3: DigitalOcean Kubernetes (DOKS)
 
-For teams running Patchbowl alongside other services. A Helm chart will live at `charts/patchbowl/` in this repo (coming with v0.2).
+For teams running mcpOS alongside other services. A Helm chart will live at `charts/patchbowl/` in this repo (coming with v0.2).
 
 ```bash
 helm repo add patchbowl https://patchbowl.github.io/charts
@@ -130,6 +130,6 @@ A nightly `doctl` snapshot of the droplet (or volume) is enough for most solo us
 
 ## Why DigitalOcean?
 
-Patchbowl is sponsored in part by DigitalOcean's Open Source program. We design our deploy path to be excellent on DO first, but Patchbowl runs anywhere Docker runs: AWS, GCP, Hetzner, your homelab, your laptop. No lock-in.
+mcpOS is sponsored in part by DigitalOcean's Open Source program. We design our deploy path to be excellent on DO first, but mcpOS runs anywhere Docker runs: AWS, GCP, Hetzner, your homelab, your laptop. No lock-in.
 
 Need help? Open an [issue](../../../../issues) or ask in [Discord](#).

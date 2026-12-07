@@ -27,7 +27,7 @@ Each section ends in rules phrased as **must** (required to merge or be verified
 ## 2. Secrets and credentials
 
 - **Must** read secrets only from environment variables (or a secret store the user configures). Never hardcode them, never ask for them as tool arguments.
-- **Must** list every secret under `secrets` in `patchbowl.yaml`, so Patchbowl can store it encrypted and inject it at runtime.
+- **Must** list every secret under `secrets` in `patchbowl.yaml`, so mcpOS can store it encrypted and inject it at runtime.
 - **Must never** put a secret, token or credential in logs, error messages, tool output, or files on disk.
 - **Must** document the narrowest scopes or permissions that make the connector work, and work with those scopes.
 - **Must** keep `.env` and similar files out of git. Ship a `.env.example` with placeholder values if it helps.

@@ -1,4 +1,4 @@
-// The Patchbowl for MCP landing page at mcp.patchbowl.dev: static files from site/.
+// The mcpOS landing page at mcp.patchbowl.dev: static files from site/.
 // Deploy: npx wrangler deploy   (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
 {
   "name": "patchbowl-mcp-site",

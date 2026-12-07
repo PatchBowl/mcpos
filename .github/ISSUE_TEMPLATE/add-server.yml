@@ -1,5 +1,5 @@
 name: 📦 Add an MCP server to the catalog
-description: Request that a specific MCP server be added to the Patchbowl catalog.
+description: Request that a specific MCP server be added to the mcpOS catalog.
 title: "[catalog] Add "
 labels: ["catalog", "good-first-issue"]
 body:

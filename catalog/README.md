@@ -1,6 +1,6 @@
-# The Patchbowl Catalog
+# The mcpOS Catalog
 
-This directory is the source of truth for every MCP server Patchbowl knows about. Each server is one YAML file. Adding a server is one PR.
+This directory is the source of truth for every MCP server mcpOS knows about. Each server is one YAML file. Adding a server is one PR.
 
 ## Add a server in three steps
 

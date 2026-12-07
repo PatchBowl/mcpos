@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: What did you do, and what went wrong?
-      placeholder: "I tried to install the GitHub MCP server and Patchbowl crashed with..."
+      placeholder: "I tried to install the GitHub MCP server and mcpOS crashed with..."
     validations:
       required: true
 
@@ -41,7 +41,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Patchbowl version
+      label: mcpOS version
       placeholder: "0.1.0 or commit SHA"
 
   - type: dropdown

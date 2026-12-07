@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Patchbowl for MCP: one control plane for all your MCP servers</title>
+  <title>mcpOS: one control plane for all your MCP servers</title>
   <meta name="description" content="Self-host one control plane for all your MCP servers. Install once, sync everywhere across Claude, Cursor, Cline, Windsurf, and Zed." />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="Patchbowl for MCP: patches for the messiest parts of building with AI" />
+  <meta property="og:title" content="mcpOS: patches for the messiest parts of building with AI" />
   <meta property="og:description" content="Self-host one control plane for all your MCP servers. Install once, sync everywhere." />
   <meta property="og:url" content="https://patchbowl.dev/mcp/" />
   <meta property="og:type" content="website" />
@@ -67,13 +67,13 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="https://patchbowl.dev/" class="flex items-center gap-2 font-semibold tracking-tight">
         <span class="text-2xl leading-none">🥣</span>
-        <span>Patchbowl</span>
+        <span>mcpOS</span>
         <span class="hidden sm:inline text-[10px] uppercase tracking-widest text-bowl-400 border border-bowl-400/40 rounded px-1.5 py-0.5 ml-1">pre-alpha</span>
       </a>
       <nav class="flex items-center gap-5 text-sm text-neutral-400">
         <a href="https://github.com/PatchBowl/patchbowl-mcp" class="hover:text-white transition">GitHub</a>
         <a href="https://patchbowl.dev/#solutions" class="hover:text-white transition hidden sm:inline">Solutions</a>
-        <a href="https://patchbowl.dev/roadmap/#mcp" class="hover:text-white transition">Roadmap</a>
+        <a href="#roadmap" class="hover:text-white transition">Roadmap</a>
         <a href="https://github.com/PatchBowl/patchbowl-mcp" class="inline-flex items-center gap-1.5 bg-white text-black hover:bg-neutral-200 transition rounded-md px-3 py-1.5 text-sm font-medium">
           ⭐ Star
         </a>
@@ -154,20 +154,20 @@
   <!-- What it does -->
   <section class="border-t border-white/5">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-20">
-      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3 text-center">What Patchbowl does</p>
+      <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3 text-center">What mcpOS does</p>
       <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-12 text-center">One bowl. Every client. Yours.</h2>
 
       <div class="grid sm:grid-cols-2 gap-6">
         <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
           <div class="text-2xl mb-3">🔁</div>
           <h3 class="font-semibold mb-1.5">Install once, sync everywhere</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">Pick a server from the catalog. Patchbowl writes the config into Claude Desktop, Cursor, Cline, Windsurf, and Zed.</p>
+          <p class="text-sm text-neutral-400 leading-relaxed">Pick a server from the catalog. mcpOS writes the config into Claude Desktop, Cursor, Cline, Windsurf, and Zed.</p>
         </div>
 
         <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
           <div class="text-2xl mb-3">🔐</div>
           <h3 class="font-semibold mb-1.5">Secrets that aren't plaintext</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">API keys live encrypted in Patchbowl. Injected at runtime. Never written into your client configs.</p>
+          <p class="text-sm text-neutral-400 leading-relaxed">API keys live encrypted in mcpOS. Injected at runtime. Never written into your client configs.</p>
         </div>
 
         <div class="rounded-xl border border-white/5 bg-white/[0.02] p-6">
@@ -195,11 +195,11 @@
   <section class="border-t border-white/5">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
       <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3 text-center">How it works</p>
-      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-10 text-center">Patchbowl is the source of truth.<br/>Your clients are read replicas.</h2>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-10 text-center">mcpOS is the source of truth.<br/>Your clients are read replicas.</h2>
 
       <pre class="text-xs sm:text-sm font-mono bg-black/40 border border-white/5 rounded-lg p-6 overflow-x-auto text-neutral-300 leading-relaxed">
                   ┌──────────────────┐
-                  │    Patchbowl     │
+                  │      mcpOS       │
                   │  (your droplet   │
                   │   or laptop)     │
                   └────────┬─────────┘
@@ -218,10 +218,10 @@
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
       <p class="text-xs uppercase tracking-widest text-bowl-400 mb-3">Roadmap</p>
       <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Beyond MCP.</h2>
-      <p class="text-sm text-neutral-400 -mt-4 mb-6">Part of the <a href="https://patchbowl.dev/roadmap/" class="text-bowl-400 hover:underline">Patchbowl roadmap</a>.</p>
+      <p class="text-sm text-neutral-400 -mt-4 mb-6">Open source, from <a href="https://patchbowl.dev/" class="text-bowl-400 hover:underline">Patchbowl</a>.</p>
       <ul class="space-y-3 text-neutral-300">
         <li class="flex gap-3"><span class="text-bowl-400">v0.1</span>MCP catalog, multi-client sync, encrypted secrets, self-host on DigitalOcean</li>
-        <li class="flex gap-3"><span class="text-bowl-400">v0.2</span>Team mode: share a Patchbowl with your team, RBAC for secrets</li>
+        <li class="flex gap-3"><span class="text-bowl-400">v0.2</span>Team mode: share an mcpOS instance with your team, RBAC for secrets</li>
         <li class="flex gap-3"><span class="text-bowl-400">v0.3</span>Server audit: automated security scoring per catalog entry</li>
         <li class="flex gap-3"><span class="text-bowl-400">v0.4</span>Custom server builder: wrap any API as an MCP server from the UI</li>
         <li class="flex gap-3"><span class="text-bowl-400">v1.0+</span>More patches: prompt packs, agent skills, model configs</li>
@@ -267,7 +267,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
       <div class="flex items-center gap-2">
         <span class="text-base">🥣</span>
-        <span>Patchbowl for MCP · AGPL-3.0</span>
+        <span>mcpOS · AGPL-3.0</span>
       </div>
       <div class="flex gap-5"><a href="https://patchbowl.dev/" class="hover:text-white transition">All solutions</a><a href="https://patchbowl.dev/universityos/" class="hover:text-white transition">universityOS</a><a href="https://patchbowl.dev/pulseos/" class="hover:text-white transition">pulseOS</a></div>
     </div>

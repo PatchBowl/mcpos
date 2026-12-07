@@ -47,13 +47,11 @@ jobs:
         run: bun run test
       - name: Build UI
         run: bun run build:ui
-      - name: CLI smoke test
+      - name: Compiled binary smoke test
         run: |
           bun run mcpos --version
           bun build packages/cli/src/bin.ts --compile --outfile dist/mcpos
-          ./dist/mcpos --version
-          MCPOS_DATA_DIR="$RUNNER_TEMP/mcpos" ./dist/mcpos catalog list
-          MCPOS_DATA_DIR="$RUNNER_TEMP/mcpos" ./dist/mcpos catalog show github
+          scripts/smoke.sh ./dist/mcpos
 
   catalog:
     name: Catalogue

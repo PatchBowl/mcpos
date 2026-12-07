@@ -1,22 +1,26 @@
 import { CATEGORIES, type CatalogEntry, type Fetch } from "@mcpos/catalog-schema";
+import { logs, runCommand, runs, secrets, serve, settings } from "./commands.ts";
+import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
+
+export type { CliResult } from "./result.ts";
+
 import {
   dataDir as defaultDataDir,
   findEntry,
   loadCatalog,
   PRODUCT_NAME,
   refreshCatalog,
+  type ServiceClient,
   VERSION,
 } from "@mcpos/core";
-
-export interface CliResult {
-  code: number;
-  stdout: string;
-  stderr: string;
-}
 
 export interface CliDeps {
   dataDir: string;
   fetch?: Fetch;
+  /** Reads a secret value from a hidden prompt or piped stdin. */
+  readSecret?: (prompt: string) => Promise<string>;
+  /** The service to talk to. Defaults to the one found through the data directory. */
+  connect?: () => Promise<ServiceClient>;
 }
 
 export const HELP = `${PRODUCT_NAME} ${VERSION}: every MCP server, set up once.
@@ -25,9 +29,27 @@ Usage:
   mcpos <command> [options]
 
 Commands:
+  serve [--port <n>]                          Start the local mcpOS service (127.0.0.1:7337)
+  run <id>                                    Start a server with its secrets (what clients run)
+
   catalog list [--category <name>] [--json]   List the servers in the catalogue
   catalog show <id> [--json]                  Show one server: source, runtime, secrets
   catalog refresh [--url <https url>]         Fetch the latest reviewed catalogue
+
+  secrets list <id>                           Show which secrets are set (names only)
+  secrets set <id> <KEY>                      Store a secret, read from a hidden prompt or stdin
+  secrets rotate <id> <KEY>                   Replace a stored secret with a new value
+  secrets delete <id> <KEY>                   Remove a stored secret
+  secrets rotate-key                          Re-encrypt every secret under a new master key
+  secrets generate-key                        Print a new key for MCPOS_MASTER_KEY
+
+  settings list <id>                          Show a server's settings
+  settings set <id> <KEY> <value...>          Set a setting (several values for a path list)
+  settings unset <id> <KEY>                   Clear a setting
+
+  runs [<id>]                                 Recent starts and exits
+  logs <id> [--run <n>] [--limit <n>]         A server's recent stderr and lifecycle lines
+
   help                                        Show this help
   version                                     Print the version
 
@@ -35,46 +57,8 @@ Options:
   -h, --help     Show this help
   -v, --version  Print the version
 
-More commands arrive with each milestone: secrets, run, sync, doctor, ui.
+More commands arrive with each milestone: sync, doctor, ui.
 `;
-
-const ok = (stdout: string): CliResult => ({ code: 0, stdout, stderr: "" });
-const usage = (message: string): CliResult => ({
-  code: 2,
-  stdout: "",
-  stderr: `mcpos: ${message}\n`,
-});
-const failure = (message: string): CliResult => ({
-  code: 1,
-  stdout: "",
-  stderr: `mcpos: ${message}\n`,
-});
-
-/** Splits `--flag value` and `--flag=value` options from positional arguments. */
-function parseOptions(argv: readonly string[], valued: readonly string[]) {
-  const positional: string[] = [];
-  const options = new Map<string, string | true>();
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i] as string;
-    if (!arg.startsWith("--")) {
-      positional.push(arg);
-      continue;
-    }
-    const [name, inline] = arg.slice(2).split("=", 2) as [string, string | undefined];
-    if (valued.includes(name)) {
-      const value = inline ?? argv[++i];
-      if (value === undefined) throw new Error(`--${name} needs a value`);
-      options.set(name, value);
-    } else {
-      options.set(name, true);
-    }
-  }
-  return { positional, options };
-}
-
-function pad(text: string, width: number): string {
-  return text.length >= width ? `${text} ` : text.padEnd(width);
-}
 
 function formatList(entries: readonly CatalogEntry[]): string {
   const idWidth = Math.max(4, ...entries.map((e) => e.id.length)) + 2;
@@ -197,5 +181,11 @@ export async function run(
     return ok(`${VERSION}\n`);
   }
   if (command === "catalog") return catalog(rest, deps);
+  if (command === "serve") return serve(rest, deps);
+  if (command === "run") return runCommand(rest, deps);
+  if (command === "secrets") return secrets(rest, deps);
+  if (command === "settings") return settings(rest, deps);
+  if (command === "runs") return runs(rest, deps);
+  if (command === "logs") return logs(rest, deps);
   return usage(`unknown command "${command}". Run "mcpos help" for the list.`);
 }

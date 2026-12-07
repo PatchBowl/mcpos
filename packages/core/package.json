@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@mcpos/catalog-schema": "workspace:*"
+    "@mcpos/catalog-schema": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23"
   }
 }

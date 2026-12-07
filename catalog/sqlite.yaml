@@ -1,0 +1,22 @@
+id: sqlite
+name: SQLite
+description: >
+  Query, inspect and change a local SQLite database file.
+category: data
+source:
+  type: npm
+  package: mcp-sqlite
+  version: "1.0.9"
+runtime:
+  command: npx
+  args: ["-y", "mcp-sqlite@1.0.9", "${SQLITE_DB_PATH}"]
+license: MIT
+homepage: https://github.com/jparkerweb/mcp-sqlite
+maintainer: "@jparkerweb"
+settings:
+  - key: SQLITE_DB_PATH
+    description: "Path to the SQLite database file."
+    type: path
+    required: true
+tags: ["sqlite", "sql", "database"]
+verified: false

@@ -14,9 +14,10 @@ category: dev-tools
 source:
   type: npm
   package: "@demo/mcp-server"
+  version: "1.0.0"
 runtime:
   command: npx
-  args: ["-y", "@demo/mcp-server"]
+  args: ["-y", "@demo/mcp-server@1.0.0"]
 license: MIT
 `;
 
@@ -37,8 +38,8 @@ describe("parseEntry", () => {
 
   it("accepts a github source with a repo", () => {
     const source = valid.replace(
-      'type: npm\n  package: "@demo/mcp-server"',
-      "type: github\n  repo: demo/mcp-server",
+      'type: npm\n  package: "@demo/mcp-server"\n  version: "1.0.0"',
+      'type: github\n  repo: demo/mcp-server\n  version: "v1.0.0"',
     );
     expect(parseEntry(source, "x.yaml").ok).toBe(true);
   });
@@ -56,7 +57,7 @@ describe("parseEntry", () => {
 
   it("rejects a secret key that is not an environment variable name", () => {
     const result = parseEntry(
-      `${valid}secrets:\n  - key: api-key\n    description: Key\n`,
+      `${valid}secrets:\n  - key: api-key\n    description: Key\n    type: api-key\n`,
       "x.yaml",
     );
     expect(result.ok).toBe(false);
@@ -65,7 +66,7 @@ describe("parseEntry", () => {
 
   it("rejects duplicate secret keys", () => {
     const secrets =
-      "secrets:\n  - key: API_KEY\n    description: A\n  - key: API_KEY\n    description: B\n";
+      "secrets:\n  - key: API_KEY\n    description: A\n    type: token\n  - key: API_KEY\n    description: B\n    type: token\n";
     const result = parseEntry(`${valid}${secrets}`, "x.yaml");
     expect(result.ok).toBe(false);
   });

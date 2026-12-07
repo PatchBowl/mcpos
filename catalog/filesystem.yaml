@@ -1,0 +1,22 @@
+id: filesystem
+name: Filesystem
+description: >
+  Read, write, search and move files, limited to the directories you allow.
+category: data
+source:
+  type: npm
+  package: "@modelcontextprotocol/server-filesystem"
+  version: "2.4.2"
+runtime:
+  command: npx
+  args: ["-y", "@modelcontextprotocol/server-filesystem@2.4.2", "${ALLOWED_DIRECTORIES}"]
+license: Apache-2.0 AND MIT
+homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem
+maintainer: "@modelcontextprotocol"
+settings:
+  - key: ALLOWED_DIRECTORIES
+    description: "Directories the server may read and write. Nothing outside them is reachable."
+    type: path-list
+    required: true
+tags: ["files", "reference"]
+verified: false

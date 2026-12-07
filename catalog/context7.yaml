@@ -1,0 +1,24 @@
+id: context7
+name: Context7
+description: >
+  Up-to-date documentation and code examples for libraries and frameworks, fetched when the model
+  needs them.
+category: dev-tools
+source:
+  type: npm
+  package: "@upstash/context7-mcp"
+  version: "4.9.6"
+runtime:
+  command: npx
+  args: ["-y", "@upstash/context7-mcp@4.9.6"]
+license: MIT
+homepage: https://github.com/upstash/context7
+maintainer: "@upstash"
+secrets:
+  - key: CONTEXT7_API_KEY
+    description: "Optional key for higher rate limits."
+    type: api-key
+    required: false
+    docs: https://context7.com/dashboard
+tags: ["docs", "libraries"]
+verified: false

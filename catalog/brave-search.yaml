@@ -1,0 +1,23 @@
+id: brave-search
+name: Brave Search
+description: >
+  Brave's official server: web, news, image, video and local search through the Brave Search API.
+category: web
+source:
+  type: npm
+  package: "@brave/brave-search-mcp-server"
+  version: "2.2.0"
+runtime:
+  command: npx
+  args: ["-y", "@brave/brave-search-mcp-server@2.2.0"]
+license: MIT
+homepage: https://github.com/brave/brave-search-mcp-server
+maintainer: "@brave"
+secrets:
+  - key: BRAVE_API_KEY
+    description: "A Brave Search API key."
+    type: api-key
+    required: true
+    docs: https://brave.com/search/api/
+tags: ["search", "web", "official"]
+verified: false

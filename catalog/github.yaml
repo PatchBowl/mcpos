@@ -1,0 +1,29 @@
+id: github
+name: GitHub
+description: >
+  GitHub's official server: repositories, issues, pull requests, Actions and code search.
+category: dev-tools
+source:
+  type: docker
+  package: ghcr.io/github/github-mcp-server
+  version: "v2.3.0"
+runtime:
+  command: docker
+  args:
+    - run
+    - "-i"
+    - "--rm"
+    - "-e"
+    - GITHUB_PERSONAL_ACCESS_TOKEN
+    - ghcr.io/github/github-mcp-server:v2.3.0
+license: MIT
+homepage: https://github.com/github/github-mcp-server
+maintainer: "@github"
+secrets:
+  - key: GITHUB_PERSONAL_ACCESS_TOKEN
+    description: "A fine-grained personal access token with access to the repositories you want to use."
+    type: token
+    required: true
+    docs: https://github.com/settings/personal-access-tokens
+tags: ["github", "git", "code", "official"]
+verified: false

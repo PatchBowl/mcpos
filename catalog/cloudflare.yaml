@@ -1,0 +1,18 @@
+id: cloudflare
+name: Cloudflare
+description: >
+  Cloudflare's hosted API server: manage Workers, DNS, R2 and the rest of the Cloudflare API.
+  You sign in to Cloudflare in the browser the first time; no key is stored.
+category: infra
+source:
+  type: npm
+  package: mcp-remote
+  version: "0.17.4"
+runtime:
+  command: npx
+  args: ["-y", "mcp-remote@0.17.4", "https://mcp.cloudflare.com/mcp"]
+license: MIT
+homepage: https://github.com/cloudflare/mcp
+maintainer: "@cloudflare"
+tags: ["cloudflare", "cloud", "dns", "hosted", "official"]
+verified: false

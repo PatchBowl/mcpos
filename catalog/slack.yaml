@@ -1,0 +1,23 @@
+id: slack
+name: Slack
+description: >
+  Read channels, threads and direct messages in your Slack workspace, and search history.
+category: productivity
+source:
+  type: npm
+  package: slack-mcp-server
+  version: "1.3.0"
+runtime:
+  command: npx
+  args: ["-y", "slack-mcp-server@1.3.0", "--transport", "stdio"]
+license: MIT
+homepage: https://github.com/korotovsky/slack-mcp-server
+maintainer: "@korotovsky"
+secrets:
+  - key: SLACK_MCP_XOXP_TOKEN
+    description: "A Slack user OAuth token (starts with xoxp-) from a Slack app you install."
+    type: token
+    required: true
+    docs: https://github.com/korotovsky/slack-mcp-server/blob/master/docs/01-authentication-setup.md
+tags: ["slack", "chat"]
+verified: false

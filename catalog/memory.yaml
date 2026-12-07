@@ -1,0 +1,21 @@
+id: memory
+name: Memory
+description: >
+  A local knowledge graph the model can add to and query, so facts persist between conversations.
+category: ai
+source:
+  type: npm
+  package: "@modelcontextprotocol/server-memory"
+  version: "2.2.3"
+runtime:
+  command: npx
+  args: ["-y", "@modelcontextprotocol/server-memory@2.2.3"]
+license: Apache-2.0 AND MIT
+homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/memory
+maintainer: "@modelcontextprotocol"
+settings:
+  - key: MEMORY_FILE_PATH
+    description: "Where the knowledge graph is stored. Leave empty for the server's default file."
+    type: path
+tags: ["memory", "knowledge-graph", "reference"]
+verified: false

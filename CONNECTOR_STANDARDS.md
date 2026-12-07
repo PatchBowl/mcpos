@@ -86,7 +86,7 @@ Claude Code plugins, skills and plugins for other clients run inside the user's 
 
 - A connector can be marked `verified: true` in the catalog only after a maintainer reviews it against this checklist.
 - A new major version is reviewed again before it keeps the badge.
-- A confirmed security issue that is not fixed within the timelines in [SECURITY.md](https://github.com/PatchBowl/patchbowl-mcp/blob/main/SECURITY.md) removes the badge until it is.
+- A confirmed security issue that is not fixed within the timelines in [SECURITY.md](https://github.com/PatchBowl/mcpos/blob/main/SECURITY.md) removes the badge until it is.
 
 ---
 

@@ -43,12 +43,11 @@
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
     .wordmark { display: inline-flex; align-items: center; gap: 0.32em; font-size: 1.75rem; line-height: 1; text-decoration: none; }
     .wordmark svg { width: 0.92em; height: 0.92em; flex: none; border-radius: 0.2em; }
-    .tag { font: 500 0.8rem/1 var(--display); color: var(--muted); border: 1px solid var(--rule); padding: 5px 8px; margin-left: 4px; }
     nav { display: flex; align-items: center; gap: 28px; }
     nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
     nav ul a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; }
     nav ul a:hover { text-decoration-color: var(--green); }
-    @media (max-width: 52rem) { nav ul { display: none; } .tag { display: none; } }
+    @media (max-width: 52rem) { nav ul { display: none; } }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font-size: 1rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s ease, color .15s ease, transform .1s ease; }
     .btn--secondary { background: transparent; color: var(--ink); }
@@ -106,14 +105,14 @@
 
   <header class="masthead">
     <div class="container bar">
-      <a class="wordmark" href="/"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>mcpOS<span class="tag">Pre-alpha</span></a>
+      <a class="wordmark" href="/"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>mcpOS</a>
       <nav aria-label="Main">
         <ul>
           <li><a href="#what">What it does</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#roadmap">Roadmap</a></li>
         </ul>
-        <a class="btn" href="https://github.com/PatchBowl/patchbowl-mcp">View on GitHub</a>
+        <a class="btn" href="https://github.com/PatchBowl/mcpos">View on GitHub</a>
       </nav>
     </div>
   </header>
@@ -178,8 +177,8 @@
           <li><h3>Install once, sync everywhere</h3><p>Pick a server from the catalogue. mcpOS writes the config into Claude Desktop, Cursor, Cline, Windsurf and Zed.</p></li>
           <li><h3>Secrets kept encrypted</h3><p>API keys live encrypted in mcpOS and are added at run time. They are never written into a client config.</p></li>
           <li><h3>Health you can see</h3><p>Which servers are running, which crashed and why, with the logs in one place.</p></li>
-          <li><h3>A catalogue you can check</h3><p>Every entry is reviewed, pinned to a version and added by pull request. <a href="https://github.com/PatchBowl/patchbowl-mcp/tree/main/catalog">Read the catalogue</a>.</p></li>
-          <li><h3>Your machine, your rules</h3><p>One binary or Docker Compose, on your laptop, a home server or a <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md">$6 a month droplet</a>. No telemetry and no account.</p></li>
+          <li><h3>A catalogue you can check</h3><p>Every entry is reviewed, pinned to a version and added by pull request. <a href="https://github.com/PatchBowl/mcpos/tree/main/catalog">Read the catalogue</a>.</p></li>
+          <li><h3>Your machine, your rules</h3><p>One binary or Docker Compose, on your laptop, a home server or a <a href="https://github.com/PatchBowl/mcpos/blob/main/docs/deploy/digitalocean.md">$6 a month droplet</a>. No telemetry and no account.</p></li>
         </ol>
       </div>
     </section>
@@ -196,7 +195,7 @@
 
     <section id="roadmap">
       <div class="container">
-        <div class="head"><h2>Roadmap</h2><p>mcpOS is pre-alpha and built in the open. Plans can change.</p></div>
+        <div class="head"><h2>Roadmap</h2><p>mcpOS is built in the open. Plans can change.</p></div>
         <ol class="road">
           <li><span class="ver">v0.1</span><span>MCP catalogue, sync to every client, encrypted secrets, self-hosting on DigitalOcean</span></li>
           <li><span class="ver">v0.2</span><span>Team mode: share one mcpOS with your team, with roles for secrets</span></li>
@@ -219,7 +218,7 @@
             <input id="email-bottom" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
             <button class="btn" type="submit">Subscribe</button>
           </form>
-          <p class="note"><a href="https://github.com/PatchBowl/patchbowl-mcp">GitHub</a> · <a href="https://github.com/PatchBowl/patchbowl-mcp/discussions">Discussions</a> · <a href="https://github.com/PatchBowl/patchbowl-mcp/blob/main/docs/deploy/digitalocean.md">Self-host guide</a></p>
+          <p class="note"><a href="https://github.com/PatchBowl/mcpos">GitHub</a> · <a href="https://github.com/PatchBowl/mcpos/discussions">Discussions</a> · <a href="https://github.com/PatchBowl/mcpos/blob/main/docs/deploy/digitalocean.md">Self-host guide</a></p>
         </div>
       </div>
     </section>
@@ -232,7 +231,7 @@
         <p>mcpOS is open source under the AGPL-3.0, from <a href="https://patchbowl.dev/">Patchbowl</a>, a product of Baxter &amp; Third. Write to <a href="mailto:team@patchbowl.dev">team@patchbowl.dev</a>.</p>
       </div>
       <ul>
-        <li><a href="https://github.com/PatchBowl/patchbowl-mcp">GitHub</a></li>
+        <li><a href="https://github.com/PatchBowl/mcpos">GitHub</a></li>
         <li><a href="https://patchbowl.dev/">All Patchbowl solutions</a></li>
         <li><a href="https://patchbowl.dev/privacy/">Privacy policy</a></li>
         <li><a href="https://patchbowl.dev/terms/">Terms</a></li>

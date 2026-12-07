@@ -13,7 +13,7 @@ Install once, sync everywhere, never edit a config file again.
 
 [![Deploy to DO](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new)
 
-![Stars](https://img.shields.io/github/stars/patchbowl/patchbowl-mcp?style=social)
+![Stars](https://img.shields.io/github/stars/patchbowl/mcpos?style=social)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)
 ![Status](https://img.shields.io/badge/status-pre--alpha-orange)
 
@@ -45,7 +45,7 @@ mcpOS is one self-hosted control plane that owns the truth about *your* MCP serv
 
 ```bash
 # Docker (coming soon)
-docker run -d -p 3000:3000 -v patchbowl:/data ghcr.io/patchbowl/patchbowl-mcp
+docker run -d -p 3000:3000 -v patchbowl:/data ghcr.io/patchbowl/mcpos
 
 # Or one-click on a droplet: see docs/deploy/digitalocean.md
 ```

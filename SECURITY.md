@@ -20,7 +20,7 @@ Once we ship `v1.0`, we'll commit to security patches for the latest minor versi
 Use one of these instead:
 
 1. **Preferred: GitHub Private Vulnerability Reporting:**
-   Go to the [Security tab](https://github.com/PatchBowl/patchbowl-mcp/security/advisories/new) and click "Report a vulnerability." This sends an encrypted report directly to the maintainers.
+   Go to the [Security tab](https://github.com/PatchBowl/mcpos/security/advisories/new) and click "Report a vulnerability." This sends an encrypted report directly to the maintainers.
 
 2. **Email:**
    `security@patchbowl.dev` *(activate once domain DNS is fully live; until then use the GitHub flow above)*

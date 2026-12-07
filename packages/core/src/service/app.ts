@@ -1,0 +1,309 @@
+import { timingSafeEqual } from "node:crypto";
+import type { CatalogEntry } from "@mcpos/catalog-schema";
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { HTTPException } from "hono/http-exception";
+import { VERSION } from "../constants.ts";
+import { LaunchError, planLaunch } from "../launcher/plan.ts";
+import type { LogLine, RunsRepo } from "../store/runs.ts";
+import type { SettingsRepo } from "../store/settings.ts";
+import type { Vault } from "../vault/index.ts";
+
+export interface ServiceDeps {
+  vault: Vault;
+  settings: SettingsRepo;
+  runs: RunsRepo;
+  /** The catalogue as it stands now (bundled or refreshed). */
+  entries: () => readonly CatalogEntry[];
+  token: string;
+}
+
+class HttpError extends Error {
+  constructor(
+    readonly status: 400 | 401 | 403 | 404 | 409,
+    message: string,
+    readonly extra: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+function sameToken(given: string, expected: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+async function jsonBody(req: { json(): Promise<unknown> }): Promise<Record<string, unknown>> {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    throw new HttpError(400, "request body must be JSON");
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw new HttpError(400, "request body must be a JSON object");
+  }
+  return body as Record<string, unknown>;
+}
+
+function runId(raw: string): number {
+  const id = Number(raw);
+  if (!Number.isInteger(id) || id < 1)
+    throw new HttpError(400, "run id must be a positive integer");
+  return id;
+}
+
+/**
+ * The local mcpOS API. Bound to loopback by the server; every route except
+ * /api/health needs the bearer token from the data directory. Secret values
+ * go in through PUT and come out only from the launch route, which hands them
+ * to `mcpos run`; nothing else returns or logs them.
+ */
+export function createApp(deps: ServiceDeps) {
+  const app = new Hono();
+
+  const entry = (id: string): CatalogEntry => {
+    const found = deps.entries().find((e) => e.id === id);
+    if (!found) throw new HttpError(404, `no server "${id}" in the catalogue`);
+    return found;
+  };
+
+  app.onError((error, c) => {
+    if (error instanceof HttpError) {
+      return c.json({ error: error.message, ...error.extra }, error.status);
+    }
+    if (error instanceof HTTPException) {
+      return c.json({ error: error.message || "request refused" }, error.status);
+    }
+    // Our own messages never carry secret values; anything else stays generic.
+    console.error(`mcpOS service error: ${error.name}`);
+    return c.json({ error: "internal error" }, 500);
+  });
+
+  app.use("*", async (c, next) => {
+    const host = new URL(c.req.url).hostname;
+    if (!LOOPBACK.has(host)) throw new HttpError(403, "mcpOS only answers on localhost");
+    await next();
+  });
+
+  app.use("/api/*", bodyLimit({ maxSize: 64 * 1024 }));
+
+  app.get("/api/health", (c) =>
+    c.json({ ok: true, version: VERSION, keySource: deps.vault.keySource }),
+  );
+
+  app.use("/api/*", async (c, next) => {
+    const header = c.req.header("authorization") ?? "";
+    const given = header.startsWith("Bearer ") ? header.slice(7) : "";
+    if (!given || !sameToken(given, deps.token)) {
+      throw new HttpError(401, "missing or wrong API token");
+    }
+    await next();
+  });
+
+  // Secrets: names and dates only, never values.
+
+  app.get("/api/servers/:id/secrets", (c) => {
+    const server = entry(c.req.param("id"));
+    const stored = new Map(deps.vault.list(server.id).map((s) => [s.key, s]));
+    return c.json({
+      serverId: server.id,
+      secrets: server.secrets.map((s) => ({
+        key: s.key,
+        type: s.type,
+        description: s.description,
+        required: s.required,
+        docs: s.docs ?? null,
+        set: stored.has(s.key),
+        updatedAt: stored.get(s.key)?.updatedAt ?? null,
+        rotatedAt: stored.get(s.key)?.rotatedAt ?? null,
+      })),
+    });
+  });
+
+  const secretValue = async (c: { req: { json(): Promise<unknown> } }) => {
+    const { value } = await jsonBody(c.req);
+    if (typeof value !== "string" || value.length === 0) {
+      throw new HttpError(400, "value must be a non-empty string");
+    }
+    return value;
+  };
+
+  const declaredSecret = (server: CatalogEntry, key: string) => {
+    if (!server.secrets.some((s) => s.key === key)) {
+      throw new HttpError(400, `${server.id} does not use a secret named ${key}`);
+    }
+  };
+
+  app.put("/api/servers/:id/secrets/:key", async (c) => {
+    const server = entry(c.req.param("id"));
+    const key = c.req.param("key");
+    declaredSecret(server, key);
+    const status = await deps.vault.set(server.id, key, await secretValue(c));
+    return c.json({ status });
+  });
+
+  app.post("/api/servers/:id/secrets/:key/rotate", async (c) => {
+    const server = entry(c.req.param("id"));
+    const key = c.req.param("key");
+    declaredSecret(server, key);
+    if (!deps.vault.has(server.id, key)) throw new HttpError(404, `${key} is not set`);
+    await deps.vault.set(server.id, key, await secretValue(c), { rotate: true });
+    return c.json({ status: "rotated" });
+  });
+
+  app.delete("/api/servers/:id/secrets/:key", (c) => {
+    const server = entry(c.req.param("id"));
+    const key = c.req.param("key");
+    if (!deps.vault.delete(server.id, key)) throw new HttpError(404, `${key} is not set`);
+    return c.body(null, 204);
+  });
+
+  app.post("/api/vault/rotate-key", async (c) => {
+    const result = await deps.vault.rotateMasterKey();
+    return c.json({ status: "rotated", secrets: result.secrets });
+  });
+
+  // Settings: plain values, shown in full.
+
+  app.get("/api/servers/:id/settings", (c) => {
+    const server = entry(c.req.param("id"));
+    const stored = deps.settings.values(server.id);
+    return c.json({
+      serverId: server.id,
+      settings: server.settings.map((s) => ({
+        key: s.key,
+        type: s.type,
+        description: s.description,
+        required: s.required,
+        default: s.default ?? null,
+        value: stored.get(s.key) ?? null,
+      })),
+    });
+  });
+
+  app.put("/api/servers/:id/settings/:key", async (c) => {
+    const server = entry(c.req.param("id"));
+    const key = c.req.param("key");
+    const setting = server.settings.find((s) => s.key === key);
+    if (!setting) throw new HttpError(400, `${server.id} has no setting named ${key}`);
+    const { value } = await jsonBody(c.req);
+    let stored: string;
+    if (setting.type === "path-list") {
+      if (
+        !Array.isArray(value) ||
+        value.length === 0 ||
+        !value.every((v) => typeof v === "string")
+      ) {
+        throw new HttpError(400, `${key} takes a non-empty list of paths`);
+      }
+      stored = JSON.stringify(value);
+    } else {
+      if (typeof value !== "string" || value.length === 0) {
+        throw new HttpError(400, "value must be a non-empty string");
+      }
+      stored = value;
+    }
+    deps.settings.set(server.id, key, stored);
+    return c.json({ status: "saved" });
+  });
+
+  app.delete("/api/servers/:id/settings/:key", (c) => {
+    const server = entry(c.req.param("id"));
+    if (!deps.settings.unset(server.id, c.req.param("key"))) {
+      throw new HttpError(404, `${c.req.param("key")} is not set`);
+    }
+    return c.body(null, 204);
+  });
+
+  // Launching and lifecycle reports from `mcpos run`.
+
+  app.post("/api/servers/:id/launch", async (c) => {
+    const server = entry(c.req.param("id"));
+    let plan: ReturnType<typeof planLaunch>;
+    try {
+      plan = planLaunch(server, {
+        settings: deps.settings.values(server.id),
+        secrets: await deps.vault.reveal(server.id),
+      });
+    } catch (error) {
+      if (error instanceof LaunchError) {
+        throw new HttpError(409, error.message, { missing: error.missing });
+      }
+      throw error;
+    }
+    const run = deps.runs.create(server.id, [plan.command, ...plan.args].join(" "));
+    return c.json({ runId: run.id, ...plan });
+  });
+
+  const knownRun = (raw: string) => {
+    const id = runId(raw);
+    if (!deps.runs.get(id)) throw new HttpError(404, `no run ${id}`);
+    return id;
+  };
+
+  app.post("/api/runs/:run/started", async (c) => {
+    const id = knownRun(c.req.param("run"));
+    const { pid } = await jsonBody(c.req);
+    if (typeof pid !== "number" || !Number.isInteger(pid)) {
+      throw new HttpError(400, "pid must be an integer");
+    }
+    deps.runs.started(id, pid);
+    return c.body(null, 204);
+  });
+
+  app.post("/api/runs/:run/logs", async (c) => {
+    const id = knownRun(c.req.param("run"));
+    const { lines } = await jsonBody(c.req);
+    if (!Array.isArray(lines)) throw new HttpError(400, "lines must be a list");
+    const clean: LogLine[] = [];
+    for (const raw of lines.slice(0, 500)) {
+      const l = raw as Partial<LogLine>;
+      if ((l.stream === "stderr" || l.stream === "event") && typeof l.line === "string") {
+        clean.push({
+          stream: l.stream,
+          line: l.line,
+          ...(typeof l.at === "string" ? { at: l.at } : {}),
+        });
+      }
+    }
+    deps.runs.appendLogs(id, clean);
+    return c.body(null, 204);
+  });
+
+  app.post("/api/runs/:run/exit", async (c) => {
+    const id = knownRun(c.req.param("run"));
+    const body = await jsonBody(c.req);
+    const exitCode = typeof body.exitCode === "number" ? body.exitCode : null;
+    const signal = typeof body.signal === "string" ? body.signal : null;
+    const error = typeof body.error === "string" ? body.error.slice(0, 1000) : null;
+    deps.runs.finished(id, { exitCode, signal, error });
+    return c.body(null, 204);
+  });
+
+  app.get("/api/runs", (c) => {
+    const server = c.req.query("server");
+    const limit = Math.min(Number(c.req.query("limit") ?? 20) || 20, 200);
+    return c.json({ runs: deps.runs.list({ ...(server ? { serverId: server } : {}), limit }) });
+  });
+
+  app.get("/api/logs", (c) => {
+    const server = c.req.query("server");
+    const run = c.req.query("run");
+    const limit = Math.min(Number(c.req.query("limit") ?? 200) || 200, 1000);
+    return c.json({
+      logs: deps.runs.logs({
+        ...(server ? { serverId: server } : {}),
+        ...(run ? { runId: runId(run) } : {}),
+        limit,
+      }),
+    });
+  });
+
+  app.notFound((c) => c.json({ error: "not found" }, 404));
+
+  return app;
+}

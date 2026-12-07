@@ -1,0 +1,27 @@
+{
+  "name": "mcpos-workspace",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "biome check .",
+    "lint:ci": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:ui": "bun run --filter @mcpos/ui build",
+    "catalog:validate": "bun packages/catalog-schema/src/cli.ts catalog",
+    "mcpos": "bun packages/cli/src/bin.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

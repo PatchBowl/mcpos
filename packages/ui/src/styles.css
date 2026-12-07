@@ -1,0 +1,72 @@
+/*
+ * Patchbowl family design. The fonts are named here but not fetched: mcpOS makes
+ * no network calls the user did not ask for, so M5 bundles the font files into
+ * the binary instead of loading them from a font CDN.
+ */
+:root {
+  --paper: #faf9f5;
+  --paper-2: #f1f0eb;
+  --ink: #16171d;
+  --ink-2: #3a3b44;
+  --muted: #5e5f68;
+  --rule: #e1dfd8;
+  --green: #1e7a4c;
+  --green-ink: #155c39;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "Source Serif 4", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink-2);
+  font: 400 1.0625rem / 1.6 var(--body);
+}
+
+h1,
+.wordmark,
+.meta {
+  font-family: var(--display);
+}
+
+h1,
+.wordmark {
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 1rem clamp(16px, 4vw, 64px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.content {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem clamp(16px, 4vw, 64px);
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+  margin: 0 0 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}

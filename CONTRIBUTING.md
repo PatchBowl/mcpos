@@ -22,7 +22,30 @@ Thanks for being here. mcpOS is small, early, and shaped heavily by the people w
 
 ## Development setup
 
-> Coming soon. We're still scaffolding the codebase. Check back, or watch the repo for the first commit.
+mcpOS is TypeScript on [Bun](https://bun.sh). You need Bun (the version is pinned in `package.json` under `packageManager`).
+
+```bash
+bun install
+bun run lint          # Biome: lint and format check
+bun run typecheck     # TypeScript, strict, every package
+bun run test          # Vitest
+bun run build:ui      # build the web UI
+bun run catalog:validate
+bun run mcpos --help  # run the CLI from source
+```
+
+`bun run format` fixes formatting and import order.
+
+The code lives in Bun workspaces under `packages/`:
+
+| Package | What it holds |
+|---|---|
+| `packages/core` | Paths, store, vault, catalogue loading and client adapters |
+| `packages/cli` | The `mcpos` command |
+| `packages/ui` | The web UI (React and Vite), served by the local service |
+| `packages/catalog-schema` | The catalogue entry schema and the validator CI runs |
+
+Every pull request runs lint, type check, tests and a UI build on macOS, Linux and Windows, plus catalogue validation.
 
 ## Licensing
 

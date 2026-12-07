@@ -1,8 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { memoryKeyProvider, type RunningService, ServiceClient, startService } from "@mcpos/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { removeTestDir } from "../../core/src/testing/remove-dir.ts";
 import { type CliDeps, run } from "./main.ts";
 
 let dataDir: string;
@@ -23,7 +24,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await service.stop();
-  await rm(dataDir, { recursive: true, force: true });
+  await removeTestDir(dataDir);
 });
 
 const cli = (...argv: string[]) => run(argv, deps);
@@ -148,7 +149,7 @@ describe("without the service", () => {
       const result = await run(["secrets", "list", "github"], { dataDir: empty });
       expect(result.stderr).toContain("mcpOS is not running");
     } finally {
-      await rm(empty, { recursive: true, force: true });
+      await removeTestDir(empty);
     }
   });
 });

@@ -1,10 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type CatalogEntry, catalogEntrySchema } from "@mcpos/catalog-schema";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ServiceClient, ServiceUnavailableError } from "../service/client.ts";
 import { type RunningService, startService } from "../service/server.ts";
+import { removeTestDir } from "../testing/remove-dir.ts";
 import { memoryKeyProvider } from "../vault/index.ts";
 import { LaunchRefused, runServer } from "./run.ts";
 
@@ -46,7 +47,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await service.stop();
-  await rm(dataDir, { recursive: true, force: true });
+  await removeTestDir(dataDir);
 });
 
 async function readAll(stream: ReadableStream<Uint8Array>): Promise<string> {

@@ -17,7 +17,9 @@ export const DB_FILE = "mcpos.db";
 
 /** Applies any migrations newer than the database's user_version. */
 export function migrate(sqlite: Database): number {
-  const row = sqlite.query("PRAGMA user_version").get() as { user_version: number };
+  const statement = sqlite.prepare("PRAGMA user_version");
+  const row = statement.get() as { user_version: number };
+  statement.finalize();
   let version = row.user_version;
   while (version < MIGRATIONS.length) {
     const sql = MIGRATIONS[version] as string;
@@ -45,7 +47,16 @@ export function openStore(path: string): Store {
   sqlite.exec("PRAGMA busy_timeout = 5000");
   migrate(sqlite);
   const db = drizzle({ client: sqlite, schema });
-  return { db, sqlite, close: () => sqlite.close() };
+  return {
+    db,
+    sqlite,
+    close: () => {
+      // Fold the WAL back into the main file so nothing is left mapped, which
+      // matters on Windows where an open file cannot be removed.
+      if (onDisk) sqlite.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+      sqlite.close(false);
+    },
+  };
 }
 
 export { schema };

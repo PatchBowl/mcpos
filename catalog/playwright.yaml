@@ -1,0 +1,18 @@
+id: playwright
+name: Playwright
+description: >
+  Microsoft's official browser automation server: open pages, click, type and read them through
+  the accessibility tree.
+category: web
+source:
+  type: npm
+  package: "@playwright/mcp"
+  version: "0.0.86"
+runtime:
+  command: npx
+  args: ["-y", "@playwright/mcp@0.0.86"]
+license: Apache-2.0
+homepage: https://github.com/microsoft/playwright-mcp
+maintainer: "@microsoft"
+tags: ["browser", "automation", "testing", "official"]
+verified: false

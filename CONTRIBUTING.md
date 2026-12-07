@@ -30,7 +30,8 @@ bun run lint          # Biome: lint and format check
 bun run typecheck     # TypeScript, strict, every package
 bun run test          # Vitest
 bun run build:ui      # build the web UI
-bun run catalog:validate
+bun run catalog:check       # entries, schema.json and the bundled catalogue
+bun run catalog:registries  # every pinned package exists (needs network)
 bun run mcpos --help  # run the CLI from source
 ```
 

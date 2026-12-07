@@ -52,6 +52,8 @@ jobs:
           bun run mcpos --version
           bun build packages/cli/src/bin.ts --compile --outfile dist/mcpos
           ./dist/mcpos --version
+          MCPOS_DATA_DIR="$RUNNER_TEMP/mcpos" ./dist/mcpos catalog list
+          MCPOS_DATA_DIR="$RUNNER_TEMP/mcpos" ./dist/mcpos catalog show github
 
   catalog:
     name: Catalogue
@@ -62,5 +64,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - name: Validate catalog/*.yaml
-        run: bun run catalog:validate
+      - name: Validate entries, schema.json and the bundled catalogue
+        run: bun run catalog:check
+      - name: Check every pinned package exists on its registry
+        run: bun run catalog:registries
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

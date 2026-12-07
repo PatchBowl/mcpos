@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PatchBowl/patchbowl-mcp/main/catalog/schema.json",
+  "title": "mcpOS catalogue entry",
+  "description": "One MCP server in the mcpOS catalogue (catalog/<id>.yaml). The validator also checks that the runtime starts the pinned version, that secrets never appear in arguments, and that every placeholder in args names a declared setting.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "dev-tools",
+        "data",
+        "productivity",
+        "web",
+        "ai",
+        "infra",
+        "other"
+      ]
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "npm"
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$|^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "package",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "pypi"
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$|^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "package",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "docker"
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$|^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "package",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "github"
+            },
+            "repo": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]+\\/[A-Za-z0-9._-]+$"
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$|^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "repo",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "additionalProperties": false
+    },
+    "license": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.+()\\- ]+$"
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "maintainer": {
+      "type": "string",
+      "pattern": "^@[A-Za-z0-9-]+$"
+    },
+    "secrets": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api-key",
+              "token",
+              "password",
+              "connection-string",
+              "oauth-client-id",
+              "oauth-client-secret",
+              "other"
+            ]
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "default": "string",
+            "type": "string",
+            "enum": [
+              "string",
+              "path",
+              "path-list",
+              "url"
+            ]
+          },
+          "required": {
+            "default": false,
+            "type": "boolean"
+          },
+          "default": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tags": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "verified": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "description",
+    "category",
+    "source",
+    "runtime",
+    "license"
+  ],
+  "additionalProperties": false
+}

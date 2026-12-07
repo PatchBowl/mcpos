@@ -1,0 +1,28 @@
+id: gitlab
+name: GitLab
+description: >
+  Projects, merge requests, issues, pipelines and wikis on GitLab.com or your own GitLab.
+category: dev-tools
+source:
+  type: npm
+  package: "@zereight/mcp-gitlab"
+  version: "3.1.2"
+runtime:
+  command: npx
+  args: ["-y", "@zereight/mcp-gitlab@3.1.2"]
+license: MIT
+homepage: https://github.com/zereight/gitlab-mcp
+maintainer: "@zereight"
+secrets:
+  - key: GITLAB_PERSONAL_ACCESS_TOKEN
+    description: "A personal access token with the api scope (read_api for read-only use)."
+    type: token
+    required: true
+    docs: https://gitlab.com/-/user_settings/personal_access_tokens
+settings:
+  - key: GITLAB_API_URL
+    description: "API base URL. Change it for a self-managed GitLab."
+    type: url
+    default: "https://gitlab.com/api/v4"
+tags: ["gitlab", "git", "code"]
+verified: false

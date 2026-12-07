@@ -1,0 +1,18 @@
+id: stripe
+name: Stripe
+description: >
+  Stripe's hosted server: customers, payments, invoices and Stripe docs. You sign in to Stripe in
+  the browser the first time; no key is stored.
+category: productivity
+source:
+  type: npm
+  package: mcp-remote
+  version: "0.17.4"
+runtime:
+  command: npx
+  args: ["-y", "mcp-remote@0.17.4", "https://mcp.stripe.com"]
+license: MIT
+homepage: https://docs.stripe.com/mcp
+maintainer: "@stripe"
+tags: ["stripe", "payments", "hosted", "official"]
+verified: false

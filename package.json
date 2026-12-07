@@ -15,8 +15,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:ui": "bun run --filter @mcpos/ui build",
-    "catalog:validate": "bun packages/catalog-schema/src/cli.ts catalog",
-    "mcpos": "bun packages/cli/src/bin.ts"
+    "catalog:validate": "bun packages/catalog-schema/src/cli.ts validate",
+    "mcpos": "bun packages/cli/src/bin.ts",
+    "catalog:registries": "bun packages/catalog-schema/src/cli.ts registries",
+    "catalog:schema": "bun packages/catalog-schema/src/cli.ts schema",
+    "catalog:bundle": "bun packages/catalog-schema/src/cli.ts bundle",
+    "catalog:check": "bun packages/catalog-schema/src/cli.ts validate && bun packages/catalog-schema/src/cli.ts schema --check && bun packages/catalog-schema/src/cli.ts bundle --check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

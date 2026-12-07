@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=./schema.json
 # Copy this file to catalog/<your-server-name>.yaml and fill it in.
 # See catalog/README.md for the full schema and category list.
 
@@ -10,19 +11,35 @@ category: dev-tools
 source:
   type: npm                          # npm | pypi | docker | github
   package: "@example/mcp-server"
+  version: "1.2.3"                   # exact version or tag, never a range or latest
 
 runtime:
   command: npx
-  args: ["-y", "@example/mcp-server"]
+  # The pinned version must appear here exactly: package@version for npm,
+  # package@version or package==version for pypi, image:tag for docker.
+  args: ["-y", "@example/mcp-server@1.2.3"]
 
 license: MIT
 homepage: https://github.com/example/mcp-server
 maintainer: "@example"
 
+# Values mcpOS stores encrypted and passes in the server's environment at run
+# time. Never put a secret in args.
 secrets:
   - key: EXAMPLE_API_KEY
     description: "API key from example.com/settings"
+    type: api-key                    # api-key | token | password | connection-string | oauth-client-id | oauth-client-secret | other
     required: true
+    docs: https://example.com/settings
+
+# Non-secret inputs. Each becomes an environment variable, or fills a ${KEY}
+# placeholder in args.
+settings: []
+#  - key: EXAMPLE_WORKSPACE
+#    description: "Which workspace to use"
+#    type: string                    # string | path | path-list | url
+#    required: false
+#    default: "main"
 
 tags: ["example"]
 verified: false

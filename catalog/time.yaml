@@ -1,0 +1,17 @@
+id: time
+name: Time
+description: >
+  Current time and time zone conversion, so the model knows what time it is where you are.
+category: other
+source:
+  type: pypi
+  package: mcp-server-time
+  version: "2026.12.5"
+runtime:
+  command: uvx
+  args: ["mcp-server-time@2026.12.5"]
+license: MIT
+homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/time
+maintainer: "@modelcontextprotocol"
+tags: ["time", "timezone", "reference"]
+verified: false

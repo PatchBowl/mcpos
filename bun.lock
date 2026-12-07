@@ -26,6 +26,7 @@
         "mcpos": "./src/bin.ts",
       },
       "dependencies": {
+        "@mcpos/catalog-schema": "workspace:*",
         "@mcpos/core": "workspace:*",
       },
     },

@@ -1,0 +1,18 @@
+id: linear
+name: Linear
+description: >
+  Linear's hosted server: find, create and update issues, projects and comments. You sign in to
+  Linear in the browser the first time; no key is stored.
+category: productivity
+source:
+  type: npm
+  package: mcp-remote
+  version: "0.17.4"
+runtime:
+  command: npx
+  args: ["-y", "mcp-remote@0.17.4", "https://mcp.linear.app/mcp"]
+license: MIT
+homepage: https://linear.app/docs/mcp
+maintainer: "@linear"
+tags: ["linear", "issues", "hosted", "official"]
+verified: false

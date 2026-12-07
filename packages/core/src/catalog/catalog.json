@@ -1,0 +1,723 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "description": "Brave's official server: web, news, image, video and local search through the Brave Search API.",
+      "category": "web",
+      "source": {
+        "type": "npm",
+        "package": "@brave/brave-search-mcp-server",
+        "version": "2.2.0"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@brave/brave-search-mcp-server@2.2.0"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/brave/brave-search-mcp-server",
+      "maintainer": "@brave",
+      "secrets": [
+        {
+          "key": "BRAVE_API_KEY",
+          "description": "A Brave Search API key.",
+          "type": "api-key",
+          "required": true,
+          "docs": "https://brave.com/search/api/"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "search",
+        "web",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "description": "Cloudflare's hosted API server: manage Workers, DNS, R2 and the rest of the Cloudflare API. You sign in to Cloudflare in the browser the first time; no key is stored.",
+      "category": "infra",
+      "source": {
+        "type": "npm",
+        "package": "mcp-remote",
+        "version": "0.17.4"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mcp-remote@0.17.4",
+          "https://mcp.cloudflare.com/mcp"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/cloudflare/mcp",
+      "maintainer": "@cloudflare",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "cloudflare",
+        "cloud",
+        "dns",
+        "hosted",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "description": "Up-to-date documentation and code examples for libraries and frameworks, fetched when the model needs them.",
+      "category": "dev-tools",
+      "source": {
+        "type": "npm",
+        "package": "@upstash/context7-mcp",
+        "version": "4.9.6"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@upstash/context7-mcp@4.9.6"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/upstash/context7",
+      "maintainer": "@upstash",
+      "secrets": [
+        {
+          "key": "CONTEXT7_API_KEY",
+          "description": "Optional key for higher rate limits.",
+          "type": "api-key",
+          "required": false,
+          "docs": "https://context7.com/dashboard"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "docs",
+        "libraries"
+      ],
+      "verified": false
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch",
+      "description": "Fetch a web page and return it as Markdown, so the model can read pages you point it at.",
+      "category": "web",
+      "source": {
+        "type": "pypi",
+        "package": "mcp-server-fetch",
+        "version": "2026.12.5"
+      },
+      "runtime": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-fetch@2026.12.5"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+      "maintainer": "@modelcontextprotocol",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "web",
+        "http",
+        "reference"
+      ],
+      "verified": false
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "description": "Read, write, search and move files, limited to the directories you allow.",
+      "category": "data",
+      "source": {
+        "type": "npm",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "version": "2.4.2"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-filesystem@2.4.2",
+          "${ALLOWED_DIRECTORIES}"
+        ]
+      },
+      "license": "Apache-2.0 AND MIT",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+      "maintainer": "@modelcontextprotocol",
+      "secrets": [],
+      "settings": [
+        {
+          "key": "ALLOWED_DIRECTORIES",
+          "description": "Directories the server may read and write. Nothing outside them is reachable.",
+          "type": "path-list",
+          "required": true
+        }
+      ],
+      "tags": [
+        "files",
+        "reference"
+      ],
+      "verified": false
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "description": "Read and change local Git repositories: status, diff, log, branches, staging and commits.",
+      "category": "dev-tools",
+      "source": {
+        "type": "pypi",
+        "package": "mcp-server-git",
+        "version": "2026.12.5"
+      },
+      "runtime": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-git@2026.12.5"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/git",
+      "maintainer": "@modelcontextprotocol",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "git",
+        "code",
+        "reference"
+      ],
+      "verified": false
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "GitHub's official server: repositories, issues, pull requests, Actions and code search.",
+      "category": "dev-tools",
+      "source": {
+        "type": "docker",
+        "package": "ghcr.io/github/github-mcp-server",
+        "version": "v2.3.0"
+      },
+      "runtime": {
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "-e",
+          "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "ghcr.io/github/github-mcp-server:v2.3.0"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/github/github-mcp-server",
+      "maintainer": "@github",
+      "secrets": [
+        {
+          "key": "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "description": "A fine-grained personal access token with access to the repositories you want to use.",
+          "type": "token",
+          "required": true,
+          "docs": "https://github.com/settings/personal-access-tokens"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "github",
+        "git",
+        "code",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "Projects, merge requests, issues, pipelines and wikis on GitLab.com or your own GitLab.",
+      "category": "dev-tools",
+      "source": {
+        "type": "npm",
+        "package": "@zereight/mcp-gitlab",
+        "version": "3.1.2"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@zereight/mcp-gitlab@3.1.2"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/zereight/gitlab-mcp",
+      "maintainer": "@zereight",
+      "secrets": [
+        {
+          "key": "GITLAB_PERSONAL_ACCESS_TOKEN",
+          "description": "A personal access token with the api scope (read_api for read-only use).",
+          "type": "token",
+          "required": true,
+          "docs": "https://gitlab.com/-/user_settings/personal_access_tokens"
+        }
+      ],
+      "settings": [
+        {
+          "key": "GITLAB_API_URL",
+          "description": "API base URL. Change it for a self-managed GitLab.",
+          "type": "url",
+          "required": false,
+          "default": "https://gitlab.com/api/v4"
+        }
+      ],
+      "tags": [
+        "gitlab",
+        "git",
+        "code"
+      ],
+      "verified": false
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "description": "Search, read and create files in Google Drive, through the Google Workspace server with only its Drive tools turned on.",
+      "category": "productivity",
+      "source": {
+        "type": "pypi",
+        "package": "workspace-mcp",
+        "version": "2.9.0"
+      },
+      "runtime": {
+        "command": "uvx",
+        "args": [
+          "workspace-mcp@2.9.0",
+          "--tools",
+          "drive"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/taylorwilsdon/google_workspace_mcp",
+      "maintainer": "@taylorwilsdon",
+      "secrets": [
+        {
+          "key": "GOOGLE_OAUTH_CLIENT_ID",
+          "description": "OAuth client ID of a Desktop app client in your Google Cloud project.",
+          "type": "oauth-client-id",
+          "required": true,
+          "docs": "https://console.cloud.google.com/apis/credentials"
+        },
+        {
+          "key": "GOOGLE_OAUTH_CLIENT_SECRET",
+          "description": "The matching OAuth client secret.",
+          "type": "oauth-client-secret",
+          "required": true,
+          "docs": "https://console.cloud.google.com/apis/credentials"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "google",
+        "drive",
+        "files"
+      ],
+      "verified": false
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "description": "Linear's hosted server: find, create and update issues, projects and comments. You sign in to Linear in the browser the first time; no key is stored.",
+      "category": "productivity",
+      "source": {
+        "type": "npm",
+        "package": "mcp-remote",
+        "version": "0.17.4"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mcp-remote@0.17.4",
+          "https://mcp.linear.app/mcp"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://linear.app/docs/mcp",
+      "maintainer": "@linear",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "linear",
+        "issues",
+        "hosted",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "A local knowledge graph the model can add to and query, so facts persist between conversations.",
+      "category": "ai",
+      "source": {
+        "type": "npm",
+        "package": "@modelcontextprotocol/server-memory",
+        "version": "2.2.3"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@modelcontextprotocol/server-memory@2.2.3"
+        ]
+      },
+      "license": "Apache-2.0 AND MIT",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+      "maintainer": "@modelcontextprotocol",
+      "secrets": [],
+      "settings": [
+        {
+          "key": "MEMORY_FILE_PATH",
+          "description": "Where the knowledge graph is stored. Leave empty for the server's default file.",
+          "type": "path",
+          "required": false
+        }
+      ],
+      "tags": [
+        "memory",
+        "knowledge-graph",
+        "reference"
+      ],
+      "verified": false
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "description": "Notion's official server: search, read and edit pages and databases your integration can see.",
+      "category": "productivity",
+      "source": {
+        "type": "npm",
+        "package": "@notionhq/notion-mcp-server",
+        "version": "2.6.1"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@notionhq/notion-mcp-server@2.6.1"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/makenotion/notion-mcp-server",
+      "maintainer": "@makenotion",
+      "secrets": [
+        {
+          "key": "NOTION_TOKEN",
+          "description": "An internal integration secret. Share the pages you want with the integration.",
+          "type": "token",
+          "required": true,
+          "docs": "https://www.notion.so/profile/integrations"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "notion",
+        "docs",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "description": "Microsoft's official browser automation server: open pages, click, type and read them through the accessibility tree.",
+      "category": "web",
+      "source": {
+        "type": "npm",
+        "package": "@playwright/mcp",
+        "version": "0.0.86"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@playwright/mcp@0.0.86"
+        ]
+      },
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/microsoft/playwright-mcp",
+      "maintainer": "@microsoft",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "browser",
+        "automation",
+        "testing",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "description": "Query and explore a PostgreSQL database, with index advice and health checks. Starts read-only.",
+      "category": "data",
+      "source": {
+        "type": "pypi",
+        "package": "postgres-mcp",
+        "version": "0.3.0"
+      },
+      "runtime": {
+        "command": "uvx",
+        "args": [
+          "postgres-mcp@0.3.0",
+          "--access-mode=restricted"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/crystaldba/postgres-mcp",
+      "maintainer": "@crystaldba",
+      "secrets": [
+        {
+          "key": "DATABASE_URI",
+          "description": "Connection string, for example postgresql://user:password@host:5432/dbname.",
+          "type": "connection-string",
+          "required": true
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "postgres",
+        "sql",
+        "database"
+      ],
+      "verified": false
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "description": "Sentry's official server: look up issues, errors, traces and releases, and ask for fixes.",
+      "category": "infra",
+      "source": {
+        "type": "npm",
+        "package": "@sentry/mcp-server",
+        "version": "4.6.0"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@sentry/mcp-server@4.6.0"
+        ]
+      },
+      "license": "FSL-1.1-ALv2",
+      "homepage": "https://github.com/getsentry/sentry-mcp",
+      "maintainer": "@getsentry",
+      "secrets": [
+        {
+          "key": "SENTRY_AUTH_TOKEN",
+          "description": "A user auth token. Leave it empty if you signed in once with the sentry CLI.",
+          "type": "token",
+          "required": false,
+          "docs": "https://sentry.io/settings/account/api/auth-tokens/"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "sentry",
+        "errors",
+        "observability",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Read channels, threads and direct messages in your Slack workspace, and search history.",
+      "category": "productivity",
+      "source": {
+        "type": "npm",
+        "package": "slack-mcp-server",
+        "version": "1.3.0"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "slack-mcp-server@1.3.0",
+          "--transport",
+          "stdio"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/korotovsky/slack-mcp-server",
+      "maintainer": "@korotovsky",
+      "secrets": [
+        {
+          "key": "SLACK_MCP_XOXP_TOKEN",
+          "description": "A Slack user OAuth token (starts with xoxp-) from a Slack app you install.",
+          "type": "token",
+          "required": true,
+          "docs": "https://github.com/korotovsky/slack-mcp-server/blob/master/docs/01-authentication-setup.md"
+        }
+      ],
+      "settings": [],
+      "tags": [
+        "slack",
+        "chat"
+      ],
+      "verified": false
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "description": "Query, inspect and change a local SQLite database file.",
+      "category": "data",
+      "source": {
+        "type": "npm",
+        "package": "mcp-sqlite",
+        "version": "1.0.9"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mcp-sqlite@1.0.9",
+          "${SQLITE_DB_PATH}"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/jparkerweb/mcp-sqlite",
+      "maintainer": "@jparkerweb",
+      "secrets": [],
+      "settings": [
+        {
+          "key": "SQLITE_DB_PATH",
+          "description": "Path to the SQLite database file.",
+          "type": "path",
+          "required": true
+        }
+      ],
+      "tags": [
+        "sqlite",
+        "sql",
+        "database"
+      ],
+      "verified": false
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "description": "Stripe's hosted server: customers, payments, invoices and Stripe docs. You sign in to Stripe in the browser the first time; no key is stored.",
+      "category": "productivity",
+      "source": {
+        "type": "npm",
+        "package": "mcp-remote",
+        "version": "0.17.4"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mcp-remote@0.17.4",
+          "https://mcp.stripe.com"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://docs.stripe.com/mcp",
+      "maintainer": "@stripe",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "stripe",
+        "payments",
+        "hosted",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "description": "Supabase's official server for one project: tables, SQL, migrations, logs and docs. Starts read-only.",
+      "category": "data",
+      "source": {
+        "type": "npm",
+        "package": "@supabase/mcp-server-supabase",
+        "version": "0.21.0"
+      },
+      "runtime": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@supabase/mcp-server-supabase@0.21.0",
+          "--read-only",
+          "--project-ref=${SUPABASE_PROJECT_REF}"
+        ]
+      },
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/supabase-community/supabase-mcp",
+      "maintainer": "@supabase-community",
+      "secrets": [
+        {
+          "key": "SUPABASE_ACCESS_TOKEN",
+          "description": "A Supabase personal access token.",
+          "type": "token",
+          "required": true,
+          "docs": "https://supabase.com/dashboard/account/tokens"
+        }
+      ],
+      "settings": [
+        {
+          "key": "SUPABASE_PROJECT_REF",
+          "description": "The project reference, from your project's settings page.",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "tags": [
+        "supabase",
+        "postgres",
+        "database",
+        "official"
+      ],
+      "verified": false
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "description": "Current time and time zone conversion, so the model knows what time it is where you are.",
+      "category": "other",
+      "source": {
+        "type": "pypi",
+        "package": "mcp-server-time",
+        "version": "2026.12.5"
+      },
+      "runtime": {
+        "command": "uvx",
+        "args": [
+          "mcp-server-time@2026.12.5"
+        ]
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+      "maintainer": "@modelcontextprotocol",
+      "secrets": [],
+      "settings": [],
+      "tags": [
+        "time",
+        "timezone",
+        "reference"
+      ],
+      "verified": false
+    }
+  ]
+}

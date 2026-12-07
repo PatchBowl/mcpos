@@ -1,0 +1,23 @@
+id: notion
+name: Notion
+description: >
+  Notion's official server: search, read and edit pages and databases your integration can see.
+category: productivity
+source:
+  type: npm
+  package: "@notionhq/notion-mcp-server"
+  version: "2.6.1"
+runtime:
+  command: npx
+  args: ["-y", "@notionhq/notion-mcp-server@2.6.1"]
+license: MIT
+homepage: https://github.com/makenotion/notion-mcp-server
+maintainer: "@makenotion"
+secrets:
+  - key: NOTION_TOKEN
+    description: "An internal integration secret. Share the pages you want with the integration."
+    type: token
+    required: true
+    docs: https://www.notion.so/profile/integrations
+tags: ["notion", "docs", "official"]
+verified: false

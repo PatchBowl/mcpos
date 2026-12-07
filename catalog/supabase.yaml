@@ -1,0 +1,32 @@
+id: supabase
+name: Supabase
+description: >
+  Supabase's official server for one project: tables, SQL, migrations, logs and docs. Starts
+  read-only.
+category: data
+source:
+  type: npm
+  package: "@supabase/mcp-server-supabase"
+  version: "0.21.0"
+runtime:
+  command: npx
+  args:
+    - "-y"
+    - "@supabase/mcp-server-supabase@0.21.0"
+    - "--read-only"
+    - "--project-ref=${SUPABASE_PROJECT_REF}"
+license: Apache-2.0
+homepage: https://github.com/supabase-community/supabase-mcp
+maintainer: "@supabase-community"
+secrets:
+  - key: SUPABASE_ACCESS_TOKEN
+    description: "A Supabase personal access token."
+    type: token
+    required: true
+    docs: https://supabase.com/dashboard/account/tokens
+settings:
+  - key: SUPABASE_PROJECT_REF
+    description: "The project reference, from your project's settings page."
+    required: true
+tags: ["supabase", "postgres", "database", "official"]
+verified: false

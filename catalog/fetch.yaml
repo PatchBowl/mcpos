@@ -1,0 +1,17 @@
+id: fetch
+name: Fetch
+description: >
+  Fetch a web page and return it as Markdown, so the model can read pages you point it at.
+category: web
+source:
+  type: pypi
+  package: mcp-server-fetch
+  version: "2026.12.5"
+runtime:
+  command: uvx
+  args: ["mcp-server-fetch@2026.12.5"]
+license: MIT
+homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/fetch
+maintainer: "@modelcontextprotocol"
+tags: ["web", "http", "reference"]
+verified: false

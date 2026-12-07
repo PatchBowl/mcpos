@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { parse } from "yaml";
-import { type CatalogEntry, catalogEntrySchema } from "./schema.ts";
+import { type CatalogEntry, catalogEntrySchema, type Manifest, manifestSchema } from "./schema.ts";
 
 export interface EntryProblem {
   file: string;
@@ -9,12 +9,19 @@ export interface EntryProblem {
   message: string;
 }
 
-export type ParseResult =
-  | { ok: true; entry: CatalogEntry }
+export type ParseResult<T = CatalogEntry> =
+  | { ok: true; entry: T }
   | { ok: false; problems: EntryProblem[] };
 
-/** Parse and check one catalogue YAML document. `file` is used only in messages. */
-export function parseEntry(source: string, file: string): ParseResult {
+interface Schema<T> {
+  safeParse(
+    data: unknown,
+  ):
+    | { success: true; data: T }
+    | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
+}
+
+function parseWith<T>(schema: Schema<T>, source: string, file: string): ParseResult<T> {
   let data: unknown;
   try {
     data = parse(source, { prettyErrors: true });
@@ -24,16 +31,26 @@ export function parseEntry(source: string, file: string): ParseResult {
       problems: [{ file, path: "", message: `not valid YAML: ${(error as Error).message}` }],
     };
   }
-  const result = catalogEntrySchema.safeParse(data);
+  const result = schema.safeParse(data);
   if (result.success) return { ok: true, entry: result.data };
   return {
     ok: false,
     problems: result.error.issues.map((issue) => ({
       file,
-      path: issue.path.join("."),
+      path: issue.path.map(String).join("."),
       message: issue.message,
     })),
   };
+}
+
+/** Parse and check one catalogue YAML document. `file` is used only in messages. */
+export function parseEntry(source: string, file: string): ParseResult<CatalogEntry> {
+  return parseWith(catalogEntrySchema, source, file);
+}
+
+/** Parse a server repository's own `mcpos.yaml` or `patchbowl.yaml`. */
+export function parseManifest(source: string, file: string): ParseResult<Manifest> {
+  return parseWith(manifestSchema, source, file);
 }
 
 export interface CatalogReport {

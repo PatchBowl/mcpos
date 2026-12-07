@@ -1,0 +1,17 @@
+id: git
+name: Git
+description: >
+  Read and change local Git repositories: status, diff, log, branches, staging and commits.
+category: dev-tools
+source:
+  type: pypi
+  package: mcp-server-git
+  version: "2026.12.5"
+runtime:
+  command: uvx
+  args: ["mcp-server-git@2026.12.5"]
+license: MIT
+homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/git
+maintainer: "@modelcontextprotocol"
+tags: ["git", "code", "reference"]
+verified: false

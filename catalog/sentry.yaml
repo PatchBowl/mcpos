@@ -1,0 +1,23 @@
+id: sentry
+name: Sentry
+description: >
+  Sentry's official server: look up issues, errors, traces and releases, and ask for fixes.
+category: infra
+source:
+  type: npm
+  package: "@sentry/mcp-server"
+  version: "4.6.0"
+runtime:
+  command: npx
+  args: ["-y", "@sentry/mcp-server@4.6.0"]
+license: FSL-1.1-ALv2
+homepage: https://github.com/getsentry/sentry-mcp
+maintainer: "@getsentry"
+secrets:
+  - key: SENTRY_AUTH_TOKEN
+    description: "A user auth token. Leave it empty if you signed in once with the sentry CLI."
+    type: token
+    required: false
+    docs: https://sentry.io/settings/account/api/auth-tokens/
+tags: ["sentry", "errors", "observability", "official"]
+verified: false

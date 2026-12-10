@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "mcpos-filesystem": {
+      "type": "stdio",
+      "command": "C:\\Users\\ada\\AppData\\Local\\mcpOS\\mcpos.exe",
+      "args": [
+        "run",
+        "filesystem"
+      ],
+      "tools": [
+        "*"
+      ]
+    },
+    "mcpos-github": {
+      "type": "stdio",
+      "command": "C:\\Users\\ada\\AppData\\Local\\mcpOS\\mcpos.exe",
+      "args": [
+        "run",
+        "github"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

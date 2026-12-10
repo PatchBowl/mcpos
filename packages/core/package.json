@@ -13,6 +13,7 @@
   "dependencies": {
     "@mcpos/catalog-schema": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.23"
+    "hono": "4.13.23",
+    "jsonc-parser": "3.3.1"
   }
 }

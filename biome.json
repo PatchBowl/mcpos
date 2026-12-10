@@ -17,7 +17,9 @@
       "!**/*.yaml",
       "!**/*.yml",
       "!catalog/schema.json",
-      "!packages/core/src/catalog/catalog.json"
+      "!packages/core/src/catalog/catalog.json",
+      "!packages/core/src/clients/fixtures",
+      "!packages/core/src/clients/__golden__"
     ]
   },
   "formatter": {

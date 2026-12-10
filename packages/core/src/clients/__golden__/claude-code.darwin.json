@@ -1,0 +1,40 @@
+{
+  "numStartups": 42,
+  "theme": "dark",
+  "mcpServers": {
+    "my-db": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["my-db-mcp"],
+      "env": {}
+    },
+    "mcpos-filesystem": {
+      "type": "stdio",
+      "command": "/usr/local/bin/mcpos",
+      "args": [
+        "run",
+        "filesystem"
+      ]
+    },
+    "mcpos-github": {
+      "type": "stdio",
+      "command": "/usr/local/bin/mcpos",
+      "args": [
+        "run",
+        "github"
+      ]
+    }
+  },
+  "projects": {
+    "/Users/ada/code/app": {
+      "allowedTools": [],
+      "mcpServers": {
+        "mcpos-github": {
+          "type": "stdio",
+          "command": "a-project-server",
+          "args": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "weather": {
+      "command": "node",
+      "args": ["/Users/ada/weather/build/index.js"]
+    },
+    "mcpos-github": {
+      "command": "mcpos",
+      "args": ["run", "github"]
+    },
+    "mcpos-retired": {
+      "command": "mcpos",
+      "args": ["run", "retired"]
+    }
+  },
+  "globalShortcut": "Ctrl+Space"
+}

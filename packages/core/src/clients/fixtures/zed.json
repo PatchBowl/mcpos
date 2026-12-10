@@ -1,0 +1,17 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+{
+  "theme": "One Dark", // the one I like
+  "buffer_font_size": 15,
+  "context_servers": {
+    /* my own server, keep it */
+    "postgres-local": {
+      "command": "postgres-mcp",
+      "args": ["postgresql://localhost/app"],
+      "env": {},
+    },
+  },
+  "vim_mode": true,
+}

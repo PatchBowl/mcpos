@@ -14,13 +14,13 @@ import {
 } from "@mcpos/core";
 import { readSecretValue } from "./input.ts";
 import type { CliDeps } from "./main.ts";
-import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
+import { type CliResult, failure, ok, parseOptions, table, usage } from "./result.ts";
 
-const connect = (deps: CliDeps) =>
+export const connect = (deps: CliDeps) =>
   deps.connect?.() ?? ServiceClient.connect(deps.dataDir, deps.fetch);
 
 /** Turns service errors into a one-line message and exit code 1. */
-async function withService(
+export async function withService(
   deps: CliDeps,
   action: (client: ServiceClient) => Promise<CliResult>,
 ): Promise<CliResult> {
@@ -32,19 +32,6 @@ async function withService(
     }
     throw error;
   }
-}
-
-function table(rows: string[][]): string {
-  const widths =
-    rows[0]?.map((_, i) => Math.max(...rows.map((r) => (r[i] ?? "").length)) + 2) ?? [];
-  return `${rows
-    .map((r) =>
-      r
-        .map((cell, i) => (i === r.length - 1 ? cell : pad(cell, widths[i] ?? 0)))
-        .join("")
-        .trimEnd(),
-    )
-    .join("\n")}\n`;
 }
 
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "-");

@@ -1,6 +1,7 @@
 import { CATEGORIES, type CatalogEntry, type Fetch } from "@mcpos/catalog-schema";
 import { clients, install, restore, sync, uninstall } from "./clients.ts";
 import { logs, runCommand, runs, secrets, serve, settings } from "./commands.ts";
+import { doctor, status, testCommand } from "./health.ts";
 import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
 
 export type { CliResult } from "./result.ts";
@@ -62,6 +63,9 @@ Commands:
   settings set <id> <KEY> <value...>          Set a setting (several values for a path list)
   settings unset <id> <KEY>                   Clear a setting
 
+  status [<id>] [--json]                      Which servers run, which crashed and why
+  test <id> [--timeout <s>] [--json]          Start a server and check it answers MCP (lists its tools)
+  doctor [--json]                             Find missing runtimes, secrets, and configs changed outside mcpOS
   runs [<id>]                                 Recent starts and exits
   logs <id> [--run <n>] [--limit <n>]         A server's recent stderr and lifecycle lines
 
@@ -75,7 +79,7 @@ Options:
 Clients: claude-desktop, claude-code, cursor, cline, windsurf, zed, vscode.
 mcpOS only ever touches entries named mcpos-<id>, and backs up every file first.
 
-More commands arrive with each milestone: doctor, ui.
+More commands arrive with each milestone: ui.
 `;
 
 function formatList(entries: readonly CatalogEntry[]): string {
@@ -210,5 +214,8 @@ export async function run(
   if (command === "sync") return sync(rest, deps);
   if (command === "clients") return clients(rest, deps);
   if (command === "restore") return restore(rest, deps);
+  if (command === "status") return status(rest, deps);
+  if (command === "test") return testCommand(rest, deps);
+  if (command === "doctor") return doctor(rest, deps);
   return usage(`unknown command "${command}". Run "mcpos help" for the list.`);
 }

@@ -74,4 +74,7 @@ export const MIGRATIONS: readonly string[] = [
   CREATE INDEX client_backups_client ON client_backups (client_id, id);
   CREATE INDEX client_backups_batch ON client_backups (batch);
   `,
+  `
+  ALTER TABLE runs ADD COLUMN host TEXT;
+  `,
 ];

@@ -28,6 +28,8 @@ beforeEach(async () => {
   vault = await Vault.open(store, memoryKeyProvider());
   app = createApp({
     vault,
+    installed: () => ["demo"],
+    health: { isAlive: () => true, host: "test-host" },
     settings: new SettingsRepo(store),
     runs: new RunsRepo(store),
     entries: () => [demo],
@@ -163,5 +165,46 @@ describe("launch and run reports", () => {
   it("answers 404 for an unknown run", async () => {
     expect((await call("POST", "/api/runs/999/started", { pid: 1 })).status).toBe(404);
     expect((await call("POST", "/api/runs/abc/started", { pid: 1 })).status).toBe(400);
+  });
+});
+
+describe("status", () => {
+  const launch = async () => {
+    await call("PUT", "/api/servers/demo/secrets/TOKEN", { value: "tok-123" });
+    await call("PUT", "/api/servers/demo/settings/DIRS", { value: ["/srv"] });
+    return (await json(await call("POST", "/api/servers/demo/launch"))).runId as number;
+  };
+
+  it("lists installed servers, including ones that never ran", async () => {
+    const body = await json(await call("GET", "/api/status"));
+    expect(body.servers).toEqual([
+      expect.objectContaining({ serverId: "demo", installed: true, state: "never" }),
+    ]);
+  });
+
+  it("shows a running server, then a clean stop the client asked for", async () => {
+    const runId = await launch();
+    await call("POST", `/api/runs/${runId}/started`, { pid: 4242, host: "test-host" });
+    let [demo] = (await json(await call("GET", "/api/status?server=demo"))).servers;
+    expect(demo).toMatchObject({ state: "running", pid: 4242, active: 1 });
+
+    await call("POST", `/api/runs/${runId}/exit`, {
+      exitCode: null,
+      signal: "SIGTERM",
+      stopped: true,
+    });
+    [demo] = (await json(await call("GET", "/api/status?server=demo"))).servers;
+    expect(demo).toMatchObject({ state: "stopped", signal: "SIGTERM", crashes: 0 });
+  });
+
+  it("counts a crash", async () => {
+    const runId = await launch();
+    await call("POST", `/api/runs/${runId}/exit`, { exitCode: 1, signal: null });
+    const [demo] = (await json(await call("GET", "/api/status?server=demo"))).servers;
+    expect(demo).toMatchObject({ state: "crashed", exitCode: 1, crashes: 1, crashes24h: 1 });
+  });
+
+  it("answers 404 for a server outside the catalogue", async () => {
+    expect((await call("GET", "/api/status?server=nope")).status).toBe(404);
   });
 });

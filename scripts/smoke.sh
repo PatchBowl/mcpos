@@ -48,6 +48,17 @@ if grep -q '"mcpos-time"' "$work/home/.cursor/mcp.json"; then
   exit 1
 fi
 
+# Health: status answers, a test of a server without its secret explains why,
+# and doctor reports on the service (other checks depend on the runner).
+"$bin" status > /dev/null
+if "$bin" test brave-search 2> "$work/test.err"; then
+  echo "test brave-search should have failed" >&2
+  exit 1
+fi
+grep -q "mcpos secrets set brave-search BRAVE_API_KEY" "$work/test.err"
+HOME="$home" USERPROFILE="$home" "$bin" doctor > "$work/doctor.out" || true
+grep -Eq '^ok +mcpOS service +running' "$work/doctor.out"
+
 # The plaintext must not be anywhere in the data directory.
 if grep -rqa 'smoke-token-value-1234' "$MCPOS_DATA_DIR"; then
   echo "plaintext secret found in the data directory" >&2

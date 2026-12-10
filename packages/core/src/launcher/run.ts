@@ -1,13 +1,8 @@
+import { hostname } from "node:os";
 import { type ServiceClient, ServiceError } from "../service/client.ts";
-import type { LogLine } from "../store/runs.ts";
 import { childEnv, makeRedactor } from "./plan.ts";
-
-const RUNTIME_HINTS: Record<string, string> = {
-  npx: "Install Node.js (https://nodejs.org), which provides npx.",
-  node: "Install Node.js (https://nodejs.org).",
-  uvx: "Install uv (https://docs.astral.sh/uv/), which provides uvx.",
-  docker: "Install Docker and make sure it is running.",
-};
+import { createReporter, pumpLines } from "./report.ts";
+import { RUNTIME_HINTS, resolveCommand } from "./resolve.ts";
 
 export class LaunchRefused extends Error {}
 
@@ -29,6 +24,36 @@ export interface RunOptions {
 }
 
 /**
+ * Plans with the service, then finds the command on the PATH or in the usual
+ * install folders. Shared by `mcpos run` and `mcpos test`.
+ */
+export async function prepareLaunch(
+  client: ServiceClient,
+  serverId: string,
+  baseEnv: Record<string, string | undefined>,
+) {
+  let plan: Awaited<ReturnType<ServiceClient["launch"]>>;
+  try {
+    plan = await client.launch(serverId);
+  } catch (error) {
+    if (error instanceof ServiceError) throw new LaunchRefused(error.message);
+    throw error;
+  }
+  const redact = makeRedactor(Object.values(plan.env));
+  const resolved = resolveCommand(plan.command, baseEnv);
+  if (!resolved) {
+    const message =
+      `could not find "${plan.command}" on the PATH or in the usual install folders. ${RUNTIME_HINTS[plan.command] ?? ""}`.trim();
+    await client
+      .exited(plan.runId, { exitCode: null, signal: null, error: message })
+      .catch(() => undefined);
+    throw new LaunchRefused(message);
+  }
+  const env = childEnv({ ...baseEnv, PATH: resolved.childPath }, plan.env);
+  return { plan, redact, command: resolved.path, env };
+}
+
+/**
  * `mcpos run <id>`: what an AI client starts in place of the server itself.
  * Asks the service for the plan, starts the pinned server with its secrets in
  * the environment, passes stdio straight through, and reports start, exit and
@@ -37,40 +62,24 @@ export interface RunOptions {
 export async function runServer(options: RunOptions): Promise<number> {
   const { client, serverId } = options;
   const writeStderr = options.writeStderr ?? ((text) => process.stderr.write(text));
-
-  let plan: Awaited<ReturnType<ServiceClient["launch"]>>;
-  try {
-    plan = await client.launch(serverId);
-  } catch (error) {
-    if (error instanceof ServiceError) throw new LaunchRefused(error.message);
-    throw error;
-  }
+  const { plan, redact, command, env } = await prepareLaunch(
+    client,
+    serverId,
+    options.env ?? process.env,
+  );
   const { runId } = plan;
-  const redact = makeRedactor(Object.values(plan.env));
-
-  const queue: LogLine[] = [];
-  let sending = Promise.resolve();
-  const flush = () => {
-    if (queue.length === 0) return sending;
-    const batch = queue.splice(0, queue.length);
-    // Reporting is best effort once the server runs: losing mcpOS must not kill it.
-    sending = sending.then(() => client.log(runId, batch).catch(() => undefined));
-    return sending;
-  };
-  const record = (stream: LogLine["stream"], line: string) => {
-    queue.push({ stream, line: redact(line), at: new Date().toISOString() });
-    if (queue.length >= 50) void flush();
-  };
+  const reporter = createReporter(client, runId, redact, options.flushMs);
 
   let child: ReturnType<typeof Bun.spawn>;
   try {
-    child = Bun.spawn([plan.command, ...plan.args], {
-      env: childEnv(options.env ?? process.env, plan.env),
+    child = Bun.spawn([command, ...plan.args], {
+      env,
       stdin: options.stdin ?? "inherit",
       stdout: options.stdout ?? "inherit",
       stderr: "pipe",
     });
   } catch (error) {
+    await reporter.close();
     const hint = RUNTIME_HINTS[plan.command] ?? "";
     const message =
       `could not start "${plan.command}": ${(error as Error).message}. ${hint}`.trim();
@@ -81,47 +90,40 @@ export async function runServer(options: RunOptions): Promise<number> {
   }
   options.onSpawn?.(child);
 
-  await client.started(runId, child.pid).catch(() => undefined);
-  record("event", `started ${serverId} (pid ${child.pid})`);
+  await client.started(runId, child.pid, hostname()).catch(() => undefined);
+  reporter.record("event", `started ${serverId} (pid ${child.pid})`);
 
-  const timer = setInterval(() => void flush(), options.flushMs ?? 500);
-  const forward = (signal: NodeJS.Signals) => () => child.kill(signal);
+  // A client stops a server by signalling the launcher; pass it on, and
+  // remember it, so an asked-for stop is not counted as a crash.
+  let forwarded = false;
   const handlers = (["SIGINT", "SIGTERM", "SIGHUP"] as const).map((signal) => {
-    const handler = forward(signal);
+    const handler = () => {
+      forwarded = true;
+      child.kill(signal);
+    };
     process.on(signal, handler);
     return [signal, handler] as const;
   });
 
-  const pump = (async () => {
-    const decoder = new TextDecoder();
-    let pending = "";
-    const stream = child.stderr as ReadableStream<Uint8Array>;
-    for await (const chunk of stream) {
-      pending += decoder.decode(chunk, { stream: true });
-      let newline = pending.indexOf("\n");
-      while (newline >= 0) {
-        const line = pending.slice(0, newline).replace(/\r$/, "");
-        pending = pending.slice(newline + 1);
-        writeStderr(`${redact(line)}\n`);
-        record("stderr", line);
-        newline = pending.indexOf("\n");
-      }
-    }
-    pending += decoder.decode();
-    if (pending.length > 0) {
-      writeStderr(`${redact(pending)}\n`);
-      record("stderr", pending);
-    }
-  })();
+  const pump = pumpLines(child.stderr as ReadableStream<Uint8Array>, (line) => {
+    writeStderr(`${redact(line)}\n`);
+    reporter.record("stderr", line);
+  });
 
   const exitCode = await child.exited;
   await pump;
-  clearInterval(timer);
   for (const [signal, handler] of handlers) process.off(signal, handler);
 
   const signal = child.signalCode ? String(child.signalCode) : null;
-  record("event", signal ? `stopped by ${signal}` : `exited with code ${exitCode}`);
-  await flush();
-  await client.exited(runId, { exitCode: signal ? null : exitCode, signal }).catch(() => undefined);
+  reporter.record(
+    "event",
+    signal
+      ? `stopped by ${signal}${forwarded ? " (asked by the client)" : ""}`
+      : `exited with code ${exitCode}`,
+  );
+  await reporter.close();
+  await client
+    .exited(runId, { exitCode: signal ? null : exitCode, signal, stopped: forwarded })
+    .catch(() => undefined);
   return signal ? 1 : exitCode;
 }

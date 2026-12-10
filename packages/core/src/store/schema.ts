@@ -43,6 +43,8 @@ export const runs = sqliteTable("runs", {
   exitCode: integer("exit_code"),
   signal: text("signal"),
   error: text("error"),
+  /** The machine the launcher ran on, so a process id is only checked where it means something. */
+  host: text("host"),
 });
 
 export const runLogs = sqliteTable("run_logs", {

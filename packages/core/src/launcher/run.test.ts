@@ -109,11 +109,27 @@ describe("runServer", () => {
   it("reports a runtime that is not installed", async () => {
     await client.setSecret("missing-runtime", "DEMO_TOKEN", "x-token");
     await expect(runServer({ serverId: "missing-runtime", client })).rejects.toThrow(
-      /could not start "mcpos-test-no-such-command"/,
+      /could not find "mcpos-test-no-such-command"/,
     );
     const { runs } = await client.runs("missing-runtime");
     expect(runs[0]).toMatchObject({ status: "failed" });
-    expect(runs[0]?.error).toContain("could not start");
+    expect(runs[0]?.error).toContain("could not find");
+  });
+
+  it("does not count a stop the client asked for as a crash", async () => {
+    await client.setSecret("echo", "DEMO_TOKEN", "tok-very-secret-123");
+    await runServer({
+      serverId: "echo",
+      client,
+      stdin: "pipe",
+      stdout: "pipe",
+      flushMs: 20,
+      writeStderr: () => {},
+      // The client quitting: the launcher gets SIGTERM and passes it on.
+      onSpawn: () => setTimeout(() => process.emit("SIGTERM"), 100),
+    });
+    const { runs } = await client.runs("echo");
+    expect(runs[0]).toMatchObject({ status: "exited", error: null });
   });
 
   it("fails closed when mcpOS is not running", async () => {

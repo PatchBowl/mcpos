@@ -3,6 +3,7 @@ import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CatalogEntry } from "@mcpos/catalog-schema";
 import { loadCatalog } from "../catalog/index.ts";
+import { InstalledRepo } from "../clients/state.ts";
 import { DEFAULT_HOST, DEFAULT_PORT } from "../constants.ts";
 import { DB_FILE, openStore } from "../store/index.ts";
 import { RunsRepo } from "../store/runs.ts";
@@ -82,8 +83,10 @@ export async function startService(options: StartOptions): Promise<RunningServic
   }
   const catalogEntries = entries;
 
+  const installed = new InstalledRepo(store);
   const app = createApp({
     vault,
+    installed: () => installed.list(),
     settings: new SettingsRepo(store),
     runs: new RunsRepo(store),
     entries: () => catalogEntries,

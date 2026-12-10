@@ -41,3 +41,17 @@ export function parseOptions(argv: readonly string[], valued: readonly string[])
 export function pad(text: string, width: number): string {
   return text.length >= width ? `${text} ` : text.padEnd(width);
 }
+
+/** Columns padded to the widest cell; the last column is not padded. */
+export function table(rows: string[][]): string {
+  const widths =
+    rows[0]?.map((_, i) => Math.max(...rows.map((r) => (r[i] ?? "").length)) + 2) ?? [];
+  return `${rows
+    .map((r) =>
+      r
+        .map((cell, i) => (i === r.length - 1 ? cell : pad(cell, widths[i] ?? 0)))
+        .join("")
+        .trimEnd(),
+    )
+    .join("\n")}\n`;
+}

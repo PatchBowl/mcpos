@@ -1,5 +1,6 @@
 import type { Fetch } from "@mcpos/catalog-schema";
 import { DEFAULT_HOST } from "../constants.ts";
+import type { ServerHealth } from "../health/index.ts";
 import type { LaunchPlan } from "../launcher/plan.ts";
 import type { LogLine, Run, RunLog } from "../store/runs.ts";
 import { readToken, servicePort } from "./server.ts";
@@ -145,8 +146,11 @@ export class ServiceClient {
     );
   }
 
-  started(runId: number, pid: number) {
-    return this.call<void>("POST", `/api/runs/${runId}/started`, { pid });
+  started(runId: number, pid: number, host?: string) {
+    return this.call<void>("POST", `/api/runs/${runId}/started`, {
+      pid,
+      ...(host ? { host } : {}),
+    });
   }
 
   log(runId: number, lines: LogLine[]) {
@@ -155,9 +159,14 @@ export class ServiceClient {
 
   exited(
     runId: number,
-    result: { exitCode: number | null; signal: string | null; error?: string },
+    result: { exitCode: number | null; signal: string | null; error?: string; stopped?: boolean },
   ) {
     return this.call<void>("POST", `/api/runs/${runId}/exit`, result);
+  }
+
+  status(serverId?: string) {
+    const query = serverId ? `?server=${encodeURIComponent(serverId)}` : "";
+    return this.call<{ servers: ServerHealth[] }>("GET", `/api/status${query}`);
   }
 
   runs(serverId?: string) {

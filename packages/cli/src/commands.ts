@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import {
   encodeKey,
   generateRawKey,
+  isWildcardHost,
   LaunchRefused,
   runServer,
   ServiceClient,
@@ -63,7 +64,10 @@ export async function serve(argv: readonly string[], deps: CliDeps): Promise<Cli
     return failure((error as Error).message);
   }
 
-  process.stderr.write(`mcpOS ${VERSION} listening on ${service.url}. Press Ctrl+C to stop.\n`);
+  const where = isWildcardHost(service.host)
+    ? `all addresses, port ${service.port} (publish it to the host's 127.0.0.1 only)`
+    : service.url;
+  process.stderr.write(`mcpOS ${VERSION} listening on ${where}. Press Ctrl+C to stop.\n`);
   await new Promise<void>((done) => {
     const stop = () => {
       process.off("SIGINT", stop);

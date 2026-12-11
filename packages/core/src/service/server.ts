@@ -52,10 +52,34 @@ export function servicePort(env: Record<string, string | undefined> = process.en
   return port;
 }
 
+const BIND_HOSTS = new Set(["127.0.0.1", "::1", "localhost", "0.0.0.0", "::"]);
+
+/**
+ * The address the service listens on: loopback unless MCPOS_HOST says
+ * otherwise. Only the wildcard addresses are accepted besides loopback, for a
+ * container whose port is published to the host's loopback (see
+ * docker-compose.yml). Requests must still be addressed to localhost and
+ * carry the token.
+ */
+export function serviceHost(env: Record<string, string | undefined> = process.env): string {
+  const raw = env.MCPOS_HOST?.trim();
+  if (!raw) return DEFAULT_HOST;
+  if (!BIND_HOSTS.has(raw)) {
+    throw new Error(
+      `MCPOS_HOST must be 127.0.0.1, ::1 or localhost (or 0.0.0.0 or :: inside a container), got "${raw}"`,
+    );
+  }
+  return raw;
+}
+
+export const isWildcardHost = (host: string) => host === "0.0.0.0" || host === "::";
+
 export interface StartOptions {
   dataDir: string;
   /** 0 picks a free port (tests). */
   port?: number;
+  /** The address to listen on; defaults to MCPOS_HOST or 127.0.0.1. */
+  host?: string;
   keyProvider?: KeyProvider;
   /** Replaces the catalogue (tests). */
   entries?: readonly CatalogEntry[];
@@ -69,6 +93,8 @@ export interface StartOptions {
 
 export interface RunningService {
   url: string;
+  /** The address it listens on, which is not loopback inside a container. */
+  host: string;
   port: number;
   token: string;
   stop(): Promise<void>;
@@ -134,7 +160,7 @@ export async function startService(options: StartOptions): Promise<RunningServic
   });
 
   const server = Bun.serve({
-    hostname: DEFAULT_HOST,
+    hostname: options.host ?? serviceHost(),
     port: options.port ?? servicePort(),
     fetch: app.fetch,
   });
@@ -142,6 +168,7 @@ export async function startService(options: StartOptions): Promise<RunningServic
   self = new ServiceClient(`http://${DEFAULT_HOST}:${port}`, token);
   return {
     url: `http://${DEFAULT_HOST}:${port}`,
+    host: options.host ?? serviceHost(),
     port,
     token,
     stop: async () => {

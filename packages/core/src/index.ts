@@ -14,7 +14,11 @@ export {
 } from "./clients/manager.ts";
 export * from "./clients/state.ts";
 export * from "./constants.ts";
+export * from "./doctor/index.ts";
+export * from "./health/index.ts";
 export * from "./launcher/plan.ts";
+export * from "./launcher/probe.ts";
+export * from "./launcher/resolve.ts";
 export * from "./launcher/run.ts";
 export * from "./paths.ts";
 export * from "./service/app.ts";

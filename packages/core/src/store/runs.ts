@@ -1,4 +1,4 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Store } from "./index.ts";
 import { runLogs, runs } from "./schema.ts";
 
@@ -32,15 +32,31 @@ export class RunsRepo {
     return this.store.db.select().from(runs).where(eq(runs.id, id)).get();
   }
 
-  started(id: number, pid: number): void {
-    this.store.db.update(runs).set({ status: "running", pid }).where(eq(runs.id, id)).run();
+  started(id: number, pid: number, host?: string | null): void {
+    this.store.db
+      .update(runs)
+      .set({ status: "running", pid, host: host ?? null })
+      .where(eq(runs.id, id))
+      .run();
   }
 
+  /**
+   * Records how a run ended. It counts as a crash (status "failed") when it
+   * errored, exited non-zero or died of a signal, unless `stopped` says the
+   * client or mcpOS stopped it on purpose.
+   */
   finished(
     id: number,
-    result: { exitCode?: number | null; signal?: string | null; error?: string | null },
+    result: {
+      exitCode?: number | null;
+      signal?: string | null;
+      error?: string | null;
+      stopped?: boolean;
+    },
   ): void {
-    const failed = Boolean(result.error) || (result.exitCode ?? 0) !== 0 || Boolean(result.signal);
+    const failed =
+      Boolean(result.error) ||
+      (!result.stopped && ((result.exitCode ?? 0) !== 0 || Boolean(result.signal)));
     this.store.db
       .update(runs)
       .set({
@@ -89,6 +105,50 @@ export class RunsRepo {
         .where(and(eq(runLogs.serverId, serverId), lt(runLogs.id, cutoff.id + 1)))
         .run();
     }
+  }
+
+  /** Runs still marked starting or running. */
+  open(): Run[] {
+    return this.store.db
+      .select()
+      .from(runs)
+      .where(inArray(runs.status, ["starting", "running"]))
+      .all();
+  }
+
+  /** Per server: how many runs, how many crashed, and how many crashed since a time. */
+  summaries(since: string): { serverId: string; runs: number; crashes: number; recent: number }[] {
+    return this.store.db
+      .select({
+        serverId: runs.serverId,
+        runs: sql<number>`count(*)`,
+        crashes: sql<number>`coalesce(sum(case when ${runs.status} = 'failed' then 1 else 0 end), 0)`,
+        recent: sql<number>`coalesce(sum(case when ${runs.status} = 'failed' and ${runs.startedAt} >= ${since} then 1 else 0 end), 0)`,
+      })
+      .from(runs)
+      .groupBy(runs.serverId)
+      .all();
+  }
+
+  latest(serverId: string): Run | undefined {
+    return this.store.db
+      .select()
+      .from(runs)
+      .where(eq(runs.serverId, serverId))
+      .orderBy(desc(runs.id))
+      .limit(1)
+      .get();
+  }
+
+  /** The newest stderr line a server wrote, for a one-line reason next to a crash. */
+  lastStderr(serverId: string): string | undefined {
+    return this.store.db
+      .select({ line: runLogs.line })
+      .from(runLogs)
+      .where(and(eq(runLogs.serverId, serverId), eq(runLogs.stream, "stderr")))
+      .orderBy(desc(runLogs.id))
+      .limit(1)
+      .get()?.line;
   }
 
   list(options: { serverId?: string; limit?: number } = {}): Run[] {

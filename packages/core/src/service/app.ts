@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { VERSION } from "../constants.ts";
+import { type HealthOptions, serverHealth } from "../health/index.ts";
 import { LaunchError, planLaunch } from "../launcher/plan.ts";
 import type { LogLine, RunsRepo } from "../store/runs.ts";
 import type { SettingsRepo } from "../store/settings.ts";
@@ -11,6 +12,10 @@ import type { Vault } from "../vault/index.ts";
 
 export interface ServiceDeps {
   vault: Vault;
+  /** The servers mcpOS manages in client configs. */
+  installed: () => readonly string[];
+  /** Tests replace these to control which process ids look alive. */
+  health?: HealthOptions;
   settings: SettingsRepo;
   runs: RunsRepo;
   /** The catalogue as it stands now (bundled or refreshed). */
@@ -247,11 +252,11 @@ export function createApp(deps: ServiceDeps) {
 
   app.post("/api/runs/:run/started", async (c) => {
     const id = knownRun(c.req.param("run"));
-    const { pid } = await jsonBody(c.req);
+    const { pid, host } = await jsonBody(c.req);
     if (typeof pid !== "number" || !Number.isInteger(pid)) {
       throw new HttpError(400, "pid must be an integer");
     }
-    deps.runs.started(id, pid);
+    deps.runs.started(id, pid, typeof host === "string" ? host.slice(0, 255) : null);
     return c.body(null, 204);
   });
 
@@ -280,8 +285,19 @@ export function createApp(deps: ServiceDeps) {
     const exitCode = typeof body.exitCode === "number" ? body.exitCode : null;
     const signal = typeof body.signal === "string" ? body.signal : null;
     const error = typeof body.error === "string" ? body.error.slice(0, 1000) : null;
-    deps.runs.finished(id, { exitCode, signal, error });
+    deps.runs.finished(id, { exitCode, signal, error, stopped: body.stopped === true });
     return c.body(null, 204);
+  });
+
+  app.get("/api/status", (c) => {
+    const server = c.req.query("server");
+    if (server) entry(server);
+    return c.json({
+      servers: serverHealth(deps.runs, deps.installed(), {
+        ...deps.health,
+        ...(server ? { only: server } : {}),
+      }),
+    });
   });
 
   app.get("/api/runs", (c) => {

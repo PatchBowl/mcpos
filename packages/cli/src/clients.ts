@@ -11,7 +11,7 @@ import {
   UnknownServerError,
 } from "@mcpos/core";
 import type { CliDeps } from "./main.ts";
-import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
+import { type CliResult, failure, ok, parseOptions, table, usage } from "./result.ts";
 
 /** Opens the state database and catalogue, and closes them however the command ends. */
 async function withManager(
@@ -170,19 +170,6 @@ export async function sync(argv: readonly string[], deps: CliDeps): Promise<CliR
   return withManager(deps, async (manager) =>
     report(await manager.sync({ dryRun, ...(clients ? { clients } : {}) }), deps),
   );
-}
-
-function table(rows: string[][]): string {
-  const widths =
-    rows[0]?.map((_, i) => Math.max(...rows.map((r) => (r[i] ?? "").length)) + 2) ?? [];
-  return `${rows
-    .map((r) =>
-      r
-        .map((cell, i) => (i === r.length - 1 ? cell : pad(cell, widths[i] ?? 0)))
-        .join("")
-        .trimEnd(),
-    )
-    .join("\n")}\n`;
 }
 
 export async function clients(argv: readonly string[], deps: CliDeps): Promise<CliResult> {

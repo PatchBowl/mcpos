@@ -16,7 +16,18 @@ export MCPOS_MASTER_KEY="$("$bin" secrets generate-key)"
 
 "$bin" serve 2> "$work/serve.log" &
 serve_pid=$!
-trap 'kill "$serve_pid" 2> /dev/null || true; rm -rf "$work"' EXIT
+# Stop the service and wait for it: Windows keeps its open database files locked
+# until the process has exited, so remove the scratch folder with a few retries.
+cleanup() {
+  kill "$serve_pid" 2> /dev/null || true
+  wait "$serve_pid" 2> /dev/null || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    rm -rf "$work" 2> /dev/null && return 0
+    sleep 0.5
+  done
+  echo "warning: could not remove $work" >&2
+}
+trap cleanup EXIT
 
 for _ in $(seq 1 40); do
   if "$bin" runs > /dev/null 2>&1; then break; fi

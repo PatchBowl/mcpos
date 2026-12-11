@@ -50,7 +50,7 @@ jobs:
       - name: Compiled binary smoke test
         run: |
           bun run mcpos --version
-          bun build packages/cli/src/bin.ts --compile --outfile dist/mcpos
+          bun scripts/build.ts --outfile dist/mcpos
           scripts/smoke.sh ./dist/mcpos
 
   catalog:

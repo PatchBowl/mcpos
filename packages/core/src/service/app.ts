@@ -9,6 +9,9 @@ import { LaunchError, planLaunch } from "../launcher/plan.ts";
 import type { LogLine, RunsRepo } from "../store/runs.ts";
 import type { SettingsRepo } from "../store/settings.ts";
 import type { Vault } from "../vault/index.ts";
+import { HttpError, jsonBody } from "./http.ts";
+import { type ManageDeps, mountManagement } from "./manage.ts";
+import { contentType, type LoginCodes, UI_HEADERS } from "./ui.ts";
 
 export interface ServiceDeps {
   vault: Vault;
@@ -21,16 +24,12 @@ export interface ServiceDeps {
   /** The catalogue as it stands now (bundled or refreshed). */
   entries: () => readonly CatalogEntry[];
   token: string;
-}
-
-class HttpError extends Error {
-  constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409,
-    message: string,
-    readonly extra: Record<string, unknown> = {},
-  ) {
-    super(message);
-  }
+  /** A warning from loading the catalogue, shown in the UI. */
+  catalogWarning?: string | undefined;
+  /** Client configs, doctor and tests: present in the real service. */
+  manage?: ManageDeps;
+  /** The web UI's files by URL path, and the codes `mcpos ui` signs in with. */
+  ui?: { assets: ReadonlyMap<string, string>; codes: LoginCodes };
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -39,19 +38,6 @@ function sameToken(given: string, expected: string): boolean {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
-}
-
-async function jsonBody(req: { json(): Promise<unknown> }): Promise<Record<string, unknown>> {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    throw new HttpError(400, "request body must be JSON");
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw new HttpError(400, "request body must be a JSON object");
-  }
-  return body as Record<string, unknown>;
 }
 
 function runId(raw: string): number {
@@ -99,6 +85,18 @@ export function createApp(deps: ServiceDeps) {
   app.get("/api/health", (c) =>
     c.json({ ok: true, version: VERSION, keySource: deps.vault.keySource }),
   );
+
+  // The UI trades a one-time code from `mcpos ui` for the token (see ui.ts).
+  app.post("/api/ui/session", async (c) => {
+    const { code } = await jsonBody(c.req);
+    if (!deps.ui || typeof code !== "string" || !deps.ui.codes.redeem(code)) {
+      throw new HttpError(
+        401,
+        'that sign-in link has expired or was already used; run "mcpos ui" again',
+      );
+    }
+    return c.json({ token: deps.token });
+  });
 
   app.use("/api/*", async (c, next) => {
     const header = c.req.header("authorization") ?? "";
@@ -317,6 +315,41 @@ export function createApp(deps: ServiceDeps) {
         limit,
       }),
     });
+  });
+
+  app.post("/api/ui/code", (c) => {
+    if (!deps.ui) throw new HttpError(404, "this service has no web UI");
+    return c.json({ code: deps.ui.codes.issue() });
+  });
+
+  app.get("/api/catalog", (c) =>
+    c.json({
+      entries: deps.entries(),
+      installed: deps.installed(),
+      warning: deps.catalogWarning ?? null,
+    }),
+  );
+
+  if (deps.manage) mountManagement(app, deps.manage);
+
+  // The web UI. Its files are public; every API call it makes carries the token.
+  app.get("*", (c, next) => {
+    const path = new URL(c.req.url).pathname;
+    if (path.startsWith("/api/") || !deps.ui) return next();
+    const file = deps.ui.assets.get(path === "/" ? "/index.html" : path);
+    if (!file) {
+      if (deps.ui.assets.size === 0 && path === "/") {
+        return c.text(
+          'The mcpOS web UI is not built. Run "bun run build:ui" in the repository, or use a release binary.',
+          404,
+        );
+      }
+      return next();
+    }
+    const headers = { ...UI_HEADERS, "Content-Type": contentType(file) };
+    // Hashed asset names never change content, so they can be kept; the page itself cannot.
+    const cache = path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-store";
+    return new Response(Bun.file(file), { headers: { ...headers, "Cache-Control": cache } });
   });
 
   app.notFound((c) => c.json({ error: "not found" }, 404));

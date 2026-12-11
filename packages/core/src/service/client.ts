@@ -169,6 +169,11 @@ export class ServiceClient {
     return this.call<{ servers: ServerHealth[] }>("GET", `/api/status${query}`);
   }
 
+  /** A one-time code the web UI trades for the token (see `mcpos ui`). */
+  uiCode() {
+    return this.call<{ code: string }>("POST", "/api/ui/code");
+  }
+
   runs(serverId?: string) {
     const query = serverId ? `?server=${encodeURIComponent(serverId)}` : "";
     return this.call<{ runs: Run[] }>("GET", `/api/runs${query}`);

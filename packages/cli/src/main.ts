@@ -3,6 +3,7 @@ import { clients, install, restore, sync, uninstall } from "./clients.ts";
 import { logs, runCommand, runs, secrets, serve, settings } from "./commands.ts";
 import { doctor, status, testCommand } from "./health.ts";
 import { type CliResult, failure, ok, pad, parseOptions, usage } from "./result.ts";
+import { ui } from "./ui.ts";
 
 export type { CliResult } from "./result.ts";
 
@@ -28,6 +29,8 @@ export interface CliDeps {
   pathEnv?: PathEnv;
   /** The executable client entries start. Defaults to this binary when compiled. */
   launcher?: string;
+  /** Opens a URL in the default browser (`mcpos ui`). */
+  openUrl?: (url: string) => Promise<void>;
 }
 
 export const HELP = `${PRODUCT_NAME} ${VERSION}: every MCP server, set up once.
@@ -37,6 +40,7 @@ Usage:
 
 Commands:
   serve [--port <n>]                          Start the local mcpOS service (127.0.0.1:7337)
+  ui [--no-open]                              Open the web UI (the service must be running)
   run <id>                                    Start a server with its secrets (what clients run)
 
   catalog list [--category <name>] [--json]   List the servers in the catalogue
@@ -78,8 +82,6 @@ Options:
 
 Clients: claude-desktop, claude-code, cursor, cline, windsurf, zed, vscode.
 mcpOS only ever touches entries named mcpos-<id>, and backs up every file first.
-
-More commands arrive with each milestone: ui.
 `;
 
 function formatList(entries: readonly CatalogEntry[]): string {
@@ -217,5 +219,6 @@ export async function run(
   if (command === "status") return status(rest, deps);
   if (command === "test") return testCommand(rest, deps);
   if (command === "doctor") return doctor(rest, deps);
+  if (command === "ui") return ui(rest, deps);
   return usage(`unknown command "${command}". Run "mcpos help" for the list.`);
 }

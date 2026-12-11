@@ -3,13 +3,18 @@ import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CatalogEntry } from "@mcpos/catalog-schema";
 import { loadCatalog } from "../catalog/index.ts";
-import { InstalledRepo } from "../clients/state.ts";
-import { DEFAULT_HOST, DEFAULT_PORT } from "../constants.ts";
+import { ClientManager } from "../clients/manager.ts";
+import { DEFAULT_HOST, DEFAULT_PORT, VERSION } from "../constants.ts";
+import { runDoctor } from "../doctor/index.ts";
+import { probeServer } from "../launcher/probe.ts";
+import type { PathEnv } from "../paths.ts";
 import { DB_FILE, openStore } from "../store/index.ts";
 import { RunsRepo } from "../store/runs.ts";
 import { SettingsRepo } from "../store/settings.ts";
 import { defaultKeyProvider, type KeyProvider, Vault } from "../vault/index.ts";
 import { createApp } from "./app.ts";
+import { ServiceClient } from "./client.ts";
+import { LoginCodes, uiAssets } from "./ui.ts";
 
 export const TOKEN_FILE = "api-token";
 
@@ -54,6 +59,12 @@ export interface StartOptions {
   keyProvider?: KeyProvider;
   /** Replaces the catalogue (tests). */
   entries?: readonly CatalogEntry[];
+  /** Where client configs live (tests); defaults to this user's. */
+  pathEnv?: PathEnv;
+  /** The command client entries start (tests); defaults to this binary. */
+  launcher?: string;
+  /** Replaces the web UI's files (tests). */
+  uiAssets?: Map<string, string>;
 }
 
 export interface RunningService {
@@ -76,17 +87,46 @@ export async function startService(options: StartOptions): Promise<RunningServic
     throw error;
   }
   let entries = options.entries;
+  let catalogWarning: string | undefined;
   if (!entries) {
     const catalog = await loadCatalog(dataDir);
     if (catalog.warning) console.error(`mcpos: warning: ${catalog.warning}`);
     entries = catalog.entries;
+    catalogWarning = catalog.warning;
   }
   const catalogEntries = entries;
 
-  const installed = new InstalledRepo(store);
+  const manager = new ClientManager({
+    store,
+    dataDir,
+    entries: () => catalogEntries,
+    ...(options.pathEnv ? { pathEnv: options.pathEnv } : {}),
+    ...(options.launcher ? { command: options.launcher } : {}),
+  });
+  // Tests (mcpos test) and doctor reach this service over HTTP like the CLI does.
+  let self: ServiceClient | undefined;
   const app = createApp({
     vault,
-    installed: () => installed.list(),
+    installed: () => manager.installed.list(),
+    catalogWarning,
+    manage: {
+      manager,
+      doctor: () =>
+        runDoctor({
+          dataDir,
+          store,
+          manager,
+          entries: catalogEntries,
+          catalogWarning,
+          service: async () => ({ running: true, version: VERSION, keySource: vault.keySource }),
+          ...(options.pathEnv
+            ? { env: options.pathEnv.env, platform: options.pathEnv.platform }
+            : {}),
+        }),
+      probe: (serverId, timeoutMs) =>
+        probeServer({ client: self as ServiceClient, serverId, timeoutMs }),
+    },
+    ui: { assets: options.uiAssets ?? uiAssets(), codes: new LoginCodes() },
     settings: new SettingsRepo(store),
     runs: new RunsRepo(store),
     entries: () => catalogEntries,
@@ -99,6 +139,7 @@ export async function startService(options: StartOptions): Promise<RunningServic
     fetch: app.fetch,
   });
   const port = server.port ?? 0;
+  self = new ServiceClient(`http://${DEFAULT_HOST}:${port}`, token);
   return {
     url: `http://${DEFAULT_HOST}:${port}`,
     port,

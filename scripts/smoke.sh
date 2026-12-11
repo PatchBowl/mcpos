@@ -70,6 +70,13 @@ grep -q "mcpos secrets set brave-search BRAVE_API_KEY" "$work/test.err"
 HOME="$home" USERPROFILE="$home" "$bin" doctor > "$work/doctor.out" || true
 grep -Eq '^ok +mcpOS service +running' "$work/doctor.out"
 
+# Web UI: the page is embedded in the binary and served with its security
+# headers, and `mcpos ui` hands out a one-time sign-in link.
+curl -fsS -D "$work/ui.headers" "http://127.0.0.1:$MCPOS_PORT/" > "$work/ui.html"
+grep -q '<div id="root">' "$work/ui.html"
+grep -qi "content-security-policy: default-src 'self'" "$work/ui.headers"
+"$bin" ui --no-open | grep -Eq "^http://127\.0\.0\.1:$MCPOS_PORT/#code=[A-Za-z0-9_-]+$"
+
 # The plaintext must not be anywhere in the data directory.
 if grep -rqa 'smoke-token-value-1234' "$MCPOS_DATA_DIR"; then
   echo "plaintext secret found in the data directory" >&2

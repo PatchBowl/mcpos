@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.wrangler
+**/node_modules
+**/dist
+coverage
+site
+docs
+*.tsbuildinfo
+*.bun-build
+.DS_Store

@@ -1,0 +1,24 @@
+# mcpOS with Docker Compose. Local first: the port is published on this
+# machine's 127.0.0.1 only, never on the network.
+#
+#   export MCPOS_MASTER_KEY="$(docker run --rm ghcr.io/patchbowl/mcpos secrets generate-key)"
+#   docker compose up -d
+#   docker compose exec mcpos mcpos ui --no-open     # prints the sign-in link
+#
+# Keep MCPOS_MASTER_KEY somewhere safe (a password manager): it decrypts every
+# secret in the volume, and without it they cannot be read. On a remote server,
+# reach the UI over an SSH tunnel: ssh -L 7337:127.0.0.1:7337 you@server
+services:
+  mcpos:
+    image: ghcr.io/patchbowl/mcpos:latest
+    container_name: mcpos
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7337:7337"
+    environment:
+      MCPOS_MASTER_KEY: ${MCPOS_MASTER_KEY:?Set MCPOS_MASTER_KEY first; see the top of docker-compose.yml}
+    volumes:
+      - mcpos-data:/data
+
+volumes:
+  mcpos-data:

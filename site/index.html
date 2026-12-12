@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mcpOS: every MCP server, set up once</title>
-  <meta name="description" content="mcpOS is a self-hosted control plane for your MCP servers. Install a server once and Claude Desktop, Cursor, Cline, Windsurf and Zed all get it, with API keys kept encrypted in one place. Open source, from Patchbowl.">
+  <meta name="description" content="mcpOS is a self-hosted control plane for your MCP servers. Install a server once and Claude Desktop, Claude Code, Cursor, Cline, Windsurf, Zed and VS Code all get it, with API keys kept encrypted in one place. Open source, from Patchbowl.">
   <meta property="og:title" content="mcpOS: every MCP server, set up once">
   <meta property="og:description" content="A self-hosted control plane for your MCP servers. Open source, from Patchbowl.">
   <meta property="og:url" content="https://mcp.patchbowl.dev/">
@@ -32,6 +32,8 @@
     h3 { font-size: 1.35rem; line-height: 1.1; }
     p { margin: 0; text-wrap: pretty; }
     .road span { text-wrap: pretty; }
+    .road strong { color: var(--ink); }
+    code { font: 400 0.92em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
     a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 0.2em; }
     a:hover { text-decoration-color: var(--green); }
     :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -66,6 +68,11 @@
     .signup label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .signup input { flex: 1 1 14rem; min-height: 48px; padding: 0 14px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 400 1rem var(--body); border-radius: 0; }
     .signup input::placeholder { color: var(--muted); }
+
+    .install { margin-top: 32px; max-width: 34rem; }
+    .install pre { margin: 0; background: var(--ink); color: #d9d8d2; padding: 16px 18px; font: 400 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+    .install pre span { color: #7fbf9a; user-select: none; }
+    .install .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
     .plate { background: var(--ink); color: #d9d8d2; padding: clamp(24px, 3vw, 40px); }
     .plate svg { display: block; width: 100%; height: auto; }
@@ -122,13 +129,15 @@
       <div class="container hero__grid">
         <div>
           <h1>Every MCP server, set up once</h1>
-          <p class="lead">mcpOS is a control plane you host yourself. Install an MCP server once and Claude Desktop, Cursor, Cline, Windsurf and Zed all get it, with your API keys kept encrypted in one place.</p>
-          <form class="signup" action="https://buttondown.com/api/emails/embed-subscribe/patchbowl" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')">
-            <label for="email-top">Email address</label>
-            <input id="email-top" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
-            <button class="btn" type="submit">Tell me when v0.1 ships</button>
-          </form>
-          <p class="note">One email when v0.1 ships. Unsubscribe from any email.</p>
+          <p class="lead">mcpOS is a control plane you run on your own machine. Install an MCP server once and Claude Desktop, Claude Code, Cursor, Cline, Windsurf, Zed and VS Code all get it, with your API keys kept encrypted in one place.</p>
+          <div class="install">
+            <pre aria-label="Install command for macOS and Linux"><span>$ </span>curl -fsSL https://raw.githubusercontent.com/PatchBowl/mcpos/main/scripts/install.sh | sh</pre>
+            <div class="actions">
+              <a class="btn" href="https://github.com/PatchBowl/mcpos/blob/main/docs/install.md">Install guide</a>
+              <a class="btn btn--secondary" href="https://github.com/PatchBowl/mcpos/releases/latest">Downloads</a>
+            </div>
+          </div>
+          <p class="note">v0.1 is out for macOS, Linux and Windows, and as a Docker image.</p>
           <ul class="facts">
             <li>Open source, AGPL-3.0</li>
             <li>Runs on your own machine</li>
@@ -174,9 +183,9 @@
       <div class="container">
         <div class="head"><h2>What mcpOS does</h2><p>One bowl of servers, served to every client you use.</p></div>
         <ol class="rows">
-          <li><h3>Install once, sync everywhere</h3><p>Pick a server from the catalogue. mcpOS writes the config into Claude Desktop, Cursor, Cline, Windsurf and Zed.</p></li>
+          <li><h3>Install once, sync everywhere</h3><p>Pick a server from the catalogue. mcpOS writes it into Claude Desktop, Claude Code, Cursor, Cline, Windsurf, Zed and VS Code, backing up each config first and leaving your own entries alone.</p></li>
           <li><h3>Secrets kept encrypted</h3><p>API keys live encrypted in mcpOS and are added at run time. They are never written into a client config.</p></li>
-          <li><h3>Health you can see</h3><p>Which servers are running, which crashed and why, with the logs in one place.</p></li>
+          <li><h3>Health you can see</h3><p>Which servers are running, which crashed and why, with the logs in one place. <code>mcpos test</code> checks a server answers, and <code>mcpos doctor</code> finds what is missing.</p></li>
           <li><h3>A catalogue you can check</h3><p>Every entry is reviewed, pinned to a version and added by pull request. <a href="https://github.com/PatchBowl/mcpos/tree/main/catalog">Read the catalogue</a>.</p></li>
           <li><h3>Your machine, your rules</h3><p>One binary or Docker Compose, on your laptop, a home server or a <a href="https://github.com/PatchBowl/mcpos/blob/main/docs/deploy/digitalocean.md">$6 a month droplet</a>. No telemetry and no account.</p></li>
         </ol>
@@ -197,7 +206,7 @@
       <div class="container">
         <div class="head"><h2>Roadmap</h2><p>mcpOS is built in the open. Plans can change.</p></div>
         <ol class="road">
-          <li><span class="ver">v0.1</span><span>MCP catalogue, sync to every client, encrypted secrets, self-hosting on DigitalOcean</span></li>
+          <li><span class="ver">v0.1</span><span><strong>Out now.</strong> A reviewed catalogue, sync to seven AI clients, encrypted secrets, health and logs, a web UI, and binaries and Docker</span></li>
           <li><span class="ver">v0.2</span><span>Team mode: share one mcpOS with your team, with roles for secrets</span></li>
           <li><span class="ver">v0.3</span><span>Server audit: a security score for every catalogue entry</span></li>
           <li><span class="ver">v0.4</span><span>Server builder: wrap any API as an MCP server from the interface</span></li>
@@ -209,8 +218,8 @@
     <section class="cta" id="updates">
       <div class="container">
         <div>
-          <h2>Hear when v0.1 ships</h2>
-          <p class="lead" style="margin-top:16px">Or follow along on GitHub, where every change lands first.</p>
+          <h2>Hear about new releases</h2>
+          <p class="lead" style="margin-top:16px">An email when a new version is out, nothing else. Or follow along on GitHub, where every change lands first.</p>
         </div>
         <div>
           <form class="signup" style="margin-top:0" action="https://buttondown.com/api/emails/embed-subscribe/patchbowl" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/patchbowl', 'popupwindow')">
@@ -218,7 +227,7 @@
             <input id="email-bottom" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
             <button class="btn" type="submit">Subscribe</button>
           </form>
-          <p class="note"><a href="https://github.com/PatchBowl/mcpos">GitHub</a> · <a href="https://github.com/PatchBowl/mcpos/discussions">Discussions</a> · <a href="https://github.com/PatchBowl/mcpos/blob/main/docs/deploy/digitalocean.md">Self-host guide</a></p>
+          <p class="note"><a href="https://github.com/PatchBowl/mcpos">GitHub</a> · <a href="https://github.com/PatchBowl/mcpos/discussions">Discussions</a> · <a href="https://github.com/PatchBowl/mcpos/blob/main/docs/install.md">Install guide</a></p>
         </div>
       </div>
     </section>

@@ -1,135 +1,164 @@
-# Deploy mcpOS on DigitalOcean
+# Run mcpOS on a DigitalOcean droplet
 
-This guide walks through three ways to self-host mcpOS on DigitalOcean, from easiest to most flexible.
+mcpOS v0.1 is local first: it runs on the same machine as your AI clients,
+because each client starts its servers through `mcpos run`, which talks to the
+mcpOS service on `127.0.0.1`. So put mcpOS on a server when your AI clients run
+there too, for example:
 
-> 💸 **Cost:** A `$6/mo` basic droplet runs mcpOS comfortably for a solo dev. Team deployments can use `$12–24/mo` droplets.
+- **Claude Code** in an SSH session on the droplet
+- **VS Code Remote SSH** with Cline, whose MCP servers start on the remote side
+- a development box you share between your laptop and your phone
 
----
+If your AI clients run on your laptop, install mcpOS on your laptop instead:
+[`docs/install.md`](../install.md).
 
-## Option 1: One-click App Platform (easiest)
+> **Cost:** a `$6/mo` basic droplet (1 GB RAM) runs mcpOS and a handful of
+> MCP servers. Servers that start browsers, such as Playwright, want 2 GB.
 
-The fastest path. DigitalOcean App Platform handles the build, deploy, TLS, and updates for you.
-
-[![Deploy to DO](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new)
-
-1. Click the button above (you'll need a DO account).
-2. App Platform reads `.do/app.yaml` from this repo (coming soon) and provisions:
-   - A web service running the mcpOS container
-   - A managed volume for persistent SQLite + secrets storage
-3. Pick a region near you. App Platform assigns an `ondigitalocean.app` URL.
-4. Open the URL. Done.
-
-**Pros:** Zero ops. Auto TLS. Auto restarts.
-**Cons:** Slightly more expensive than a raw droplet (~$12/mo entry). Less control.
+The service never listens on a public address, so there is no port to open, no
+password and no TLS to set up. You reach the web UI through an SSH tunnel.
 
 ---
 
-## Option 2: Droplet + Docker (recommended)
+## 1. Create the droplet
 
-Best balance of cost, control, and simplicity.
-
-### 1. Create the droplet
-
-- **Image:** Ubuntu 24.04 LTS
-- **Size:** Basic, Regular Intel, 1 GB RAM / 1 vCPU (`$6/mo`)
+- **Image:** Ubuntu 24.04 LTS (or any glibc Linux; Alpine is not supported yet)
+- **Size:** Basic, 1 GB RAM / 1 vCPU (`$6/mo`)
 - **Region:** closest to you
-- **SSH key:** add yours during creation
-- **Hostname:** `patchbowl`
+- **Authentication:** SSH key
 
-### 2. Install Docker
+Log in, and create a user for yourself if you only have `root`:
 
 ```bash
 ssh root@<droplet-ip>
-
-# Install Docker
-curl -fsSL https://get.docker.com | sh
-
-# Enable on boot
-systemctl enable --now docker
+adduser dev && usermod -aG sudo dev
+rsync --archive --chown=dev:dev ~/.ssh /home/dev
+exit
+ssh dev@<droplet-ip>
 ```
 
-### 3. Run mcpOS
+Everything below runs as that user, without `sudo`.
+
+## 2. Install mcpOS and the runtimes
 
 ```bash
-# Create a persistent volume for the database + secrets
-docker volume create patchbowl-data
-
-# Run mcpOS
-docker run -d \
-  --name patchbowl \
-  --restart unless-stopped \
-  -p 80:3000 \
-  -v patchbowl-data:/data \
-  -e PATCHBOWL_ADMIN_PASSWORD=<choose-a-strong-password> \
-  ghcr.io/patchbowl/mcpos:latest
+curl -fsSL https://raw.githubusercontent.com/PatchBowl/mcpos/main/scripts/install.sh | sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+mcpos --version
 ```
 
-Open `http://<droplet-ip>` and log in.
-
-### 4. Add HTTPS (recommended)
-
-Point a domain at the droplet, then put Caddy in front of mcpOS for automatic Let's Encrypt:
+MCP servers in the catalogue run with `npx` (Node), `uvx` (uv) or Docker.
+Install the ones you need; `mcpos doctor` tells you which are missing.
 
 ```bash
-# Install Caddy
-apt install -y caddy
+curl -fsSL https://astral.sh/uv/install.sh | sh          # uvx
+sudo apt-get install -y nodejs npm                       # npx (or use nvm for a newer Node)
+```
 
-# Edit /etc/caddy/Caddyfile
-cat > /etc/caddy/Caddyfile <<EOF
-patchbowl.yourdomain.com {
-  reverse_proxy localhost:3000
-}
+## 3. Choose a master key
+
+A server has no OS keychain, so the vault's key comes from `MCPOS_MASTER_KEY`.
+Generate one and keep it in a file only you can read:
+
+```bash
+mkdir -p ~/.config/mcpos
+(umask 077 && echo "MCPOS_MASTER_KEY=$(mcpos secrets generate-key)" > ~/.config/mcpos/env)
+cat ~/.config/mcpos/env
+```
+
+**Copy that key into your password manager now.** It decrypts every secret
+mcpOS stores, and without it they cannot be read, even from a backup.
+
+## 4. Run the service with systemd
+
+```bash
+mkdir -p ~/.config/systemd/user
+cat > ~/.config/systemd/user/mcpos.service <<'EOF'
+[Unit]
+Description=mcpOS
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/mcpos/env
+ExecStart=%h/.local/bin/mcpos serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
 EOF
 
-# Restart
-docker stop patchbowl
-docker run -d \
-  --name patchbowl \
-  --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -v patchbowl-data:/data \
-  -e PATCHBOWL_ADMIN_PASSWORD=<strong-password> \
-  ghcr.io/patchbowl/mcpos:latest
-
-systemctl reload caddy
+systemctl --user daemon-reload
+systemctl --user enable --now mcpos
+sudo loginctl enable-linger "$USER"     # keep it running when you log out
+mcpos doctor
 ```
 
-Open `https://patchbowl.yourdomain.com`.
+Only the service needs the key. `mcpos` commands in your shell, and the
+`mcpos run` your AI clients start, ask the service.
 
----
-
-## Option 3: DigitalOcean Kubernetes (DOKS)
-
-For teams running mcpOS alongside other services. A Helm chart will live at `charts/patchbowl/` in this repo (coming with v0.2).
+## 5. Add servers
 
 ```bash
-helm repo add patchbowl https://patchbowl.github.io/charts
-helm install patchbowl patchbowl/patchbowl
+mcpos catalog list
+mcpos secrets set github GITHUB_PERSONAL_ACCESS_TOKEN    # prompts, hidden
+mcpos install github
+mcpos test github
 ```
 
+mcpOS writes each server into every AI client config it finds on the droplet,
+such as `~/.claude.json` for Claude Code. If a client's config does not exist
+yet, point mcpOS at it: `mcpos clients enable <client> --path <file>`.
+
+## 6. Open the web UI
+
+From your laptop, forward the port over SSH:
+
+```bash
+ssh -L 7337:127.0.0.1:7337 dev@<droplet-ip>
+```
+
+In that session run `mcpos ui --no-open`, and open the link it prints in your
+laptop's browser. The link works once, within two minutes.
+
 ---
+
+## Docker instead
+
+The image `ghcr.io/patchbowl/mcpos` with [`docker-compose.yml`](../../docker-compose.yml)
+runs the vault, the web UI and `mcpos test` in a container, with the port
+published on the droplet's `127.0.0.1` only. In v0.1, AI clients on the droplet
+itself cannot use a containerised mcpOS yet, so use the steps above when your
+clients run there. Details: [`docs/install.md`](../install.md#docker).
+
+## Updating
+
+Run the install script again; it replaces the binary. Then
+`systemctl --user restart mcpos`.
 
 ## Backups
 
-Whatever option you pick, **back up `/data`**. It contains:
+Back up two things:
 
-- `patchbowl.db`: your SQLite database (server configs, install history)
-- `secrets.enc`: your encrypted API keys
+- **The data directory**, `~/.local/share/mcpos`: the database `mcpos.db`
+  (installed servers, encrypted secrets, settings, health and logs) and the
+  API token. Stop the service first, or copy with `sqlite3 mcpos.db ".backup ..."`,
+  so the database is consistent.
+- **The master key**, in your password manager, never next to the backup.
 
-A nightly `doctl` snapshot of the droplet (or volume) is enough for most solo users. For team deployments, dump the DB and rsync off-box.
-
----
+A DigitalOcean droplet backup or snapshot covers the data directory.
 
 ## Troubleshooting
 
-- **Can't reach the droplet on port 80:** check the DO firewall: allow HTTP/80 and HTTPS/443 inbound.
-- **Container restarts in a loop:** `docker logs patchbowl` will show why. Most often: missing `PATCHBOWL_ADMIN_PASSWORD` env var.
-- **Lost the admin password:** SSH in, stop the container, run with `-e PATCHBOWL_RESET_ADMIN=1` once.
+- **`mcpos doctor`** is the first stop: it checks the service, runtimes,
+  secrets and client configs, and prints a fix for each problem.
+- **The service will not start:** `journalctl --user -u mcpos -n 50`. Most often
+  the key is missing or wrong: `MCPOS_MASTER_KEY does not match the key this
+  vault was created with` means the vault was made with another key.
+- **A server fails in a client:** `mcpos logs <id>` shows its stderr;
+  `mcpos test <id>` starts it outside the client.
+- **The tunnel says the port is in use:** something on your laptop already uses
+  7337 (perhaps mcpOS itself). Use `-L 7338:127.0.0.1:7337` and change the port
+  in the link to 7338.
 
----
-
-## Why DigitalOcean?
-
-mcpOS is sponsored in part by DigitalOcean's Open Source program. We design our deploy path to be excellent on DO first, but mcpOS runs anywhere Docker runs: AWS, GCP, Hetzner, your homelab, your laptop. No lock-in.
-
-Need help? Open an [issue](../../../../issues) or ask in [Discord](#).
+Need help? Ask in [Discussions](https://github.com/PatchBowl/mcpos/discussions)
+or open an [issue](https://github.com/PatchBowl/mcpos/issues).
